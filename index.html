@@ -75,6 +75,7 @@ h2::before{content:"";width:6px;height:20px;border-radius:3px;background:linear-
 .cartbtn strong{font-size:16px}
 .cartbtn .go{font-weight:800;white-space:nowrap}
 .bar[hidden]{display:none}
+body.lock .bar{visibility:hidden}
 .veil{position:fixed;inset:0;z-index:40;background:rgba(10,40,20,.45);display:flex;align-items:flex-end;justify-content:center}
 .veil[hidden]{display:none}
 .sheet{width:100%;max-width:560px;max-height:88vh;max-height:88dvh;overflow:auto;background:var(--card);border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));overscroll-behavior:contain}
@@ -131,12 +132,10 @@ footer{color:var(--mute);font-size:12.5px;padding:26px 0 10px}
   .price.req{font-size:13px}
   .add{height:40px;min-width:84px}
   h2{font-size:21px;margin-top:26px}
-  .top .wrap{display:flex;align-items:center;gap:16px}
-  .search{flex:0 0 320px}
-  .tabs{flex:1}
   .veil{align-items:center}
   .sheet{border-radius:20px;max-height:86vh}
 }
+@media(min-width:1200px){.top .wrap{display:flex;align-items:center;gap:16px}.search{flex:0 0 270px}.tabs{flex:1}}
 @media(min-width:1500px){.wrap{max-width:1360px}.grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}}
 @media(prefers-reduced-motion:no-preference){.sheet{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}}
 </style>
