@@ -1,12 +1,10 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>shot</title>
-<style>html,body{margin:0;background:#fff;overflow:hidden}.box{position:absolute;top:0;overflow:hidden}.box iframe{border:0;position:absolute;left:0;transform-origin:0 0;display:block}</style></head><body>
+<style>html,body{margin:0;background:#fff;overflow:hidden}.box{position:absolute;top:0;left:0;overflow:hidden}.box iframe{border:0;position:absolute;left:0;transform-origin:0 0;display:block}</style></head><body>
 <script>
 /* Screenshot helper (not part of the shop page).
-   ?theme=NAME&w=412&h=860&z=2            phone: two halves side by side (top half left)
-   ?theme=NAME&w=1440&h=900&z=1&single=1  one frame */
-var q=new URLSearchParams(location.search),w=+q.get('w')||412,h=+q.get('h')||860,z=+q.get('z')||2,t=q.get('theme')||'orange',single=q.get('single');
-var src='../index.html?theme='+encodeURIComponent(t), vh=innerHeight, half=Math.floor(vh/z);
-function frame(left, shift, bw, bh){var b=document.createElement('div');b.className='box';b.style.left=left+'px';b.style.width=bw+'px';b.style.height=bh+'px';
- var f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.scrolling='no';f.width=w;f.height=h;f.style.top=(-shift*z)+'px';f.style.transform='scale('+z+')';f.src=src;b.appendChild(f);document.body.appendChild(b);}
-if(single){frame(0,0,w*z,h*z);}else{frame(0,0,w*z,half*z);frame(w*z+16,half,w*z,(h-half)*z);}
+   ?theme=NAME&w=412&h=860&z=2&y=0   shows the page w px wide, zoomed z times, starting y px down */
+var q=new URLSearchParams(location.search),w=+q.get('w')||412,h=+q.get('h')||860,z=+q.get('z')||2,y=+q.get('y')||0,t=q.get('theme')||'orange';
+var b=document.createElement('div');b.className='box';b.style.width=(w*z)+'px';b.style.height=innerHeight+'px';
+var f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.scrolling='no';f.width=w;f.height=h;f.style.top=(-y*z)+'px';f.style.transform='scale('+z+')';
+f.src='../index.html?theme='+encodeURIComponent(t);b.appendChild(f);document.body.appendChild(b);
 </script></body></html>
