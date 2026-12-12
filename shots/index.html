@@ -6,5 +6,5 @@
 var q=new URLSearchParams(location.search),w=+q.get('w')||412,h=+q.get('h')||860,z=+q.get('z')||2,y=+q.get('y')||0,t=q.get('theme')||'orange';
 var b=document.createElement('div');b.className='box';b.style.width=(w*z)+'px';b.style.height=innerHeight+'px';
 var f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.scrolling='no';f.width=w;f.height=h;f.style.top=(-y*z)+'px';f.style.transform='scale('+z+')';
-f.src='../index.html?theme='+encodeURIComponent(t);document.body.appendChild(b);setTimeout(function(){b.appendChild(f);},1500);
+f.src='../index.html?theme='+encodeURIComponent(t);document.body.appendChild(b);setTimeout(function(){b.appendChild(f);},5000);
 </script></body></html>
