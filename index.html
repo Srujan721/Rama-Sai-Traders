@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Rama Sai Traders order list</title>
+<meta name="claude:search" content="A quick-commerce style shop page for dry fruits, nuts, seeds and biryani masala. Customers switch between category tabs, pick a type and pack size for each product, add it with plus and minus buttons, and send the cart as a WhatsApp order. It looks like a grocery delivery app with a yellow header, picture cards and a green cart bar.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ee,#12100d);--card:light-dark(#ffffff,#1c1914);--ink:light-dark(#221a12,#f3ece2);--mute:light-dark(#6e6257,#b3a796);--line:light-dark(#e8e1d6,#2e2922);--brand:light-dark(#0f6e3a,#43b97a);--brandsoft:light-dark(#e8f4ec,#16301f);--go:#18914a;--go2:light-dark(#e7f5ec,#173523);--tile:light-dark(#fbf1da,#2a2318);--red:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Telugu",sans-serif;overflow-x:clip;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+body.lock{overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right))}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:16px 0 12px}
+.hdin{display:flex;align-items:center;gap:12px}
+.logo{flex:none;width:54px;height:54px;border-radius:16px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px;letter-spacing:.02em}
+h1{font-size:23px;line-height:1.15;margin:0;letter-spacing:-.01em}
+.tag{margin:2px 0 0;font-size:13.5px;color:var(--brand);font-weight:600}
+.owner{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-top:12px;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:13.5px;font-weight:600;text-decoration:none;white-space:nowrap}
+.chip svg{width:16px;height:16px;flex:none}
+.chip.wa{background:var(--brandsoft);border-color:transparent;color:var(--brand)}
+.chip.ph{border-style:dashed;color:var(--mute);font-weight:500}
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0 0}
+.search{width:100%;height:44px;padding:0 14px;font-size:16px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
+.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 0;scroll-snap-type:x proximity}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 6px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:600;white-space:nowrap}
+.tab svg{width:32px;height:32px;border-radius:50%;background:var(--tile)}
+.tab[aria-selected=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.tab .n{font-weight:400;opacity:.7;font-size:13px}
+h2{font-size:19px;margin:18px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;display:flex;flex-direction:column}
+.pic{aspect-ratio:1;border-radius:12px;background:var(--tile);display:grid;place-items:center;overflow:hidden;border:0;padding:0;width:100%}
+.pic svg{width:82%;height:82%}
+.pic img{width:100%;height:100%;object-fit:cover}
+.pic.ph0{background:#fff}
+.nm{font-weight:700;margin:8px 2px 0;line-height:1.25}
+.te{font-size:13px;color:var(--mute);margin:1px 2px 0}
+.opt{align-self:flex-start;margin:6px 0 0;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:transparent;font-size:12.5px;color:var(--mute);min-height:30px;text-align:start}
+.opt b{color:var(--ink);font-weight:600}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto;padding-top:10px}
+.price{font-weight:700;font-size:15px}
+.price.req{font-weight:500;font-size:12.5px;color:var(--mute);line-height:1.2}
+.add{height:38px;min-width:76px;padding:0 12px;border-radius:10px;border:1.5px solid var(--go);background:var(--go2);color:var(--go);font-weight:800;letter-spacing:.02em}
+.step{display:inline-flex;align-items:center;height:38px;border-radius:10px;background:var(--go);color:#fff;font-weight:800;flex:none}
+.step button{width:34px;height:38px;border:0;background:transparent;color:#fff;font-size:20px;line-height:1}
+.step span{min-width:22px;text-align:center}
+.empty{color:var(--mute);padding:24px 0;text-align:center}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 0 calc(10px + env(safe-area-inset-bottom));pointer-events:none}
+.bar .wrap{pointer-events:auto}
+.cartbtn{width:100%;max-width:560px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:8px 16px;border:0;border-radius:14px;background:var(--go);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.25);text-align:start}
+.cartbtn small{display:block;font-size:12.5px;opacity:.9}
+.cartbtn strong{font-size:16px}
+.cartbtn .go{font-weight:800;white-space:nowrap}
+.bar[hidden]{display:none}
+.veil{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.veil[hidden]{display:none}
+.sheet{width:100%;max-width:560px;max-height:88vh;max-height:88dvh;overflow:auto;background:var(--card);border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+.shead{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.shead .pic{width:64px;flex:none}
+.shead h3{margin:0;font-size:18px;line-height:1.2}
+.x{margin-left:auto;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:22px;line-height:1}
+.vt{font-weight:700;margin:14px 0 4px;font-size:15px}
+.orow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.orow .l{display:flex;flex-direction:column}
+.orow .l small{color:var(--mute);font-size:12.5px}
+.done{width:100%;height:50px;margin-top:16px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;font-size:16px}
+.line{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.line .pic{width:48px;flex:none}
+.line .l{flex:1}
+.line .l small{display:block;color:var(--mute);font-size:12.5px}
+.line .amt{font-weight:700;font-size:14px;text-align:end;min-width:64px}
+.tot{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 2px;font-size:17px;font-weight:800}
+.note{color:var(--mute);font-size:13px;margin:2px 0 0}
+label{display:block;font-size:13.5px;font-weight:700;margin:14px 0 4px}
+.in{width:100%;padding:10px 12px;font-size:16px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+.send{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;margin-top:16px;border-radius:12px;background:var(--go);color:#fff;font-weight:800;font-size:16px;text-decoration:none}
+.send svg{width:22px;height:22px}
+.row2{display:flex;gap:8px;margin-top:10px}
+.row2 button{flex:1;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-weight:600}
+.row2 .danger{color:var(--red)}
+.msg{font-size:13px;color:var(--mute);min-height:1.2em;margin:8px 0 0}
+footer{color:var(--mute);font-size:12.5px;padding:26px 0 10px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}h1{font-size:32px}}
+@media(prefers-reduced-motion:no-preference){.sheet{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="hdin">
+      <div class="logo" id="logo" aria-hidden="true"></div>
+      <div><h1 id="shopName"></h1><p class="tag" id="tag"></p><p class="owner" id="owner"></p></div>
+    </div>
+    <div class="chips" id="contact"></div>
+  </div>
+</header>
+
+<div class="top">
+  <div class="wrap">
+    <input class="search" type="search" id="q" placeholder="Search almonds, యాలకులు, masala…" aria-label="Search products" autocomplete="off">
+    <div class="tabs" id="tabs" role="tablist" aria-label="Categories"></div>
+  </div>
+</div>
+
+<main class="wrap" id="main"></main>
+
+<div class="wrap"><footer>Packaging may vary depending on stock availability and the time of ordering. Product quality remains the same. Prices and stock are confirmed by the shop on WhatsApp before delivery. Pictures are for illustration only. They are AI-generated with Google Gemini.</footer></div>
+
+<div class="bar" id="bar" hidden>
+  <div class="wrap">
+    <button class="cartbtn" id="openCart" type="button">
+      <span><strong id="barCount"></strong><small id="barTotal"></small></span>
+      <span class="go">View cart</span>
+    </button>
+  </div>
+</div>
+
+<div class="veil" id="optVeil" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="optTitle" id="optSheet"></div></div>
+<div class="veil" id="cartVeil" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cartTitle" id="cartSheet">
+  <div class="shead"><h3 id="cartTitle">Your cart</h3><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <div id="lines"></div>
+  <div class="tot"><span>Total</span><span id="total"></span></div>
+  <p class="note" id="totalNote"></p>
+  <p class="note">Packaging may vary depending on stock availability and the time of ordering. Product quality remains the same.</p>
+  <label for="cname">Your name</label>
+  <input class="in" id="cname" autocomplete="name">
+  <label for="caddr">Delivery address (leave empty for shop pickup)</label>
+  <textarea class="in" id="caddr" rows="2" autocomplete="street-address"></textarea>
+  <label for="cnote">Notes (other items, brand, delivery time)</label>
+  <textarea class="in" id="cnote" rows="2"></textarea>
+  <a class="send" id="send" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>Send order on WhatsApp</a>
+  <div class="row2"><button type="button" id="copy">Copy order text</button><button type="button" id="clear" class="danger">Clear cart</button></div>
+  <p class="msg" id="msg" aria-live="polite"></p>
+</div></div>
+
+<script>
+{
+/* ================================================================
+   1. SHOP DETAILS: edit these lines.
+   phone: country code + number, digits only (91 = India).
+   address / maps: leave "" until ready. The page shows a dashed
+   "to be added" box in their place.
+   ================================================================ */
+const SHOP = {
+  name: "Rama Sai Traders",
+  owner: "Murali Krishna Murthy Chalavadi",
+  tagline: "Dry fruits, nuts and biryani masala",
+  phone: "919440582082",
+  phoneShown: "+91 94405-82082",
+  address: "",   // e.g. "Door no., street, area, Vijayawada - 5200xx"
+  maps: "https://maps.app.goo.gl/iFqMmHzisa8t2rjc8"
+};
+
+/* ================================================================
+   2. CATEGORIES (tabs across the top), in display order.
+   ================================================================ */
+const CATS = [
+  { id: "dry",    name: "Dry fruits",       icon: "almond" },
+  { id: "nuts",   name: "Nuts and seeds",   icon: "peanut" },
+  { id: "spice",  name: "Whole spices",     icon: "star" },
+  { id: "masala", name: "Masala and more",  icon: "heap:#8a4a24" }
+];
+
+/* ================================================================
+   3. PRODUCTS: one block per product.
+   types:  the varieties (e.g. California, Mamra). Each type has its
+           own pack sizes and prices.
+   packs:  "pack size": price in rupees. 0 means "Price on request".
+           Example: "250 g": 320, "500 g": 620
+   photo:  "" uses the drawing. To use a shop photo, put the file in
+           the images folder and write e.g. "images/almonds.jpg".
+   To remove a product, delete its whole { ... } block.
+   To remove a type or a pack size, delete that line or entry.
+   ================================================================ */
+const PRODUCTS = [
+  { cat: "dry", name: "Almonds", te: "బాదం", icon: "almond", photo: "images/almonds.webp",
+    types: [
+      { type: "California", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } },
+      { type: "Mamra", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } },
+      { type: "Gurbandi", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } }
+    ] },
+  { cat: "dry", name: "Cashews", te: "జీడిపప్పు", icon: "cashew", photo: "images/cashews.webp",
+    types: [
+      { type: "Whole W320", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } },
+      { type: "Jumbo W240", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } },
+      { type: "Splits", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } },
+      { type: "Broken pieces", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } }
+    ] },
+  { cat: "dry", name: "Pistachios", te: "పిస్తా", icon: "pista", photo: "images/pistachios.webp",
+    types: [
+      { type: "Salted, in shell", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } },
+      { type: "Plain kernels", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } }
+    ] },
+  { cat: "dry", name: "Walnuts", te: "అక్రోట్", icon: "walnut", photo: "images/walnuts.webp",
+    types: [
+      { type: "Kernels", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } },
+      { type: "In shell", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } }
+    ] },
+  { cat: "dry", name: "Raisins", te: "కిస్మిస్", icon: "raisin", photo: "images/raisins.webp",
+    types: [
+      { type: "Green (Kishmish)", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } },
+      { type: "Black seedless", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } },
+      { type: "Golden", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } }
+    ] },
+  { cat: "dry", name: "Dates", te: "ఖర్జూరం", icon: "date", photo: "images/dates.webp",
+    types: [
+      { type: "Seedless", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } },
+      { type: "Kimia", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } },
+      { type: "Ajwa", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } },
+      { type: "Medjool", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } }
+    ] },
+  { cat: "dry", name: "Dry dates (Chuhara)", te: "ఎండు ఖర్జూరం", icon: "date:#9a6a3a", photo: "images/dry-dates.webp",
+    types: [
+      { type: "Regular", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } }
+    ] },
+  { cat: "dry", name: "Anjeer (dry figs)", te: "అంజీర్", icon: "fig", photo: "images/anjeer.webp",
+    types: [
+      { type: "Regular", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } },
+      { type: "Jumbo", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } }
+    ] },
+  { cat: "dry", name: "Dry apricots", te: "", icon: "apricot", photo: "images/dry-apricots.webp",
+    types: [
+      { type: "Regular", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } }
+    ] },
+  { cat: "dry", name: "Prunes", te: "", icon: "date:#2e1a2a", photo: "images/prunes.webp",
+    types: [
+      { type: "Regular", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } }
+    ] },
+  { cat: "dry", name: "Dried cranberries", te: "", icon: "raisin:#a3172d", photo: "images/dried-cranberries.webp",
+    types: [
+      { type: "Regular", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } }
+    ] },
+  { cat: "dry", name: "Dry coconut", te: "ఎండు కొబ్బరి", icon: "coconut", photo: "images/dry-coconut.webp",
+    types: [
+      { type: "Whole copra", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } },
+      { type: "Grated", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } }
+    ] },
+  { cat: "dry", name: "Makhana (fox nuts)", te: "మఖానా", icon: "makhana", photo: "images/makhana.webp",
+    types: [
+      { type: "Regular", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } },
+      { type: "Jumbo", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } }
+    ] },
+  { cat: "dry", name: "Mixed dry fruits", te: "", icon: "mixed", photo: "images/mixed-dry-fruits.webp",
+    types: [
+      { type: "Regular", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } }
+    ] },
+  { cat: "nuts", name: "Peanuts", te: "వేరుశనగ పప్పు", icon: "peanut", photo: "images/peanuts.webp",
+    types: [
+      { type: "Raw", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } },
+      { type: "Roasted", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } }
+    ] },
+  { cat: "nuts", name: "Chironji (Sara pappu)", te: "సార పప్పు", icon: "seed:#9a7448", photo: "images/chironji.webp",
+    types: [
+      { type: "Regular", packs: { "50 g": 0, "100 g": 0, "250 g": 0, "500 g": 0 } }
+    ] },
+  { cat: "nuts", name: "Melon seeds (Magaz)", te: "కర్బూజ గింజలు", icon: "seed:#f4ecd8", photo: "images/melon-seeds.webp",
+    types: [
+      { type: "Regular", packs: { "50 g": 0, "100 g": 0, "250 g": 0, "500 g": 0 } }
+    ] },
+  { cat: "nuts", name: "Pumpkin seeds", te: "గుమ్మడి గింజలు", icon: "seed:#5f8a3a", photo: "images/pumpkin-seeds.webp",
+    types: [
+      { type: "Regular", packs: { "50 g": 0, "100 g": 0, "250 g": 0, "500 g": 0 } }
+    ] },
+  { cat: "nuts", name: "Sunflower seeds", te: "పొద్దుతిరుగుడు గింజలు", icon: "seed:#a8a594", photo: "images/sunflower-seeds.webp",
+    types: [
+      { type: "Regular", packs: { "50 g": 0, "100 g": 0, "250 g": 0, "500 g": 0 } }
+    ] },
+  { cat: "nuts", name: "Watermelon seeds", te: "పుచ్చ గింజలు", icon: "seed:#e6d6b0", photo: "images/watermelon-seeds.webp",
+    types: [
+      { type: "Regular", packs: { "50 g": 0, "100 g": 0, "250 g": 0, "500 g": 0 } }
+    ] },
+  { cat: "nuts", name: "Flax seeds", te: "అవిసె గింజలు", icon: "seed:#7a4a24", photo: "images/flax-seeds.webp",
+    types: [
+      { type: "Regular", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } }
+    ] },
+  { cat: "nuts", name: "Chia seeds", te: "చియా గింజలు", icon: "seed:#5a5550", photo: "images/chia-seeds.webp",
+    types: [
+      { type: "Regular", packs: { "50 g": 0, "100 g": 0, "250 g": 0, "500 g": 0 } }
+    ] },
+  { cat: "nuts", name: "Sabja (basil seeds)", te: "సబ్జా గింజలు", icon: "seed:#231c1a", photo: "images/sabja.webp",
+    types: [
+      { type: "Regular", packs: { "50 g": 0, "100 g": 0, "250 g": 0, "500 g": 0 } }
+    ] },
+  { cat: "nuts", name: "Sesame seeds", te: "నువ్వులు", icon: "seed:#f2ead8", photo: "images/sesame-seeds.webp",
+    types: [
+      { type: "White", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } },
+      { type: "Black", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } }
+    ] },
+  { cat: "nuts", name: "Mixed seeds", te: "", icon: "seed:#9a7a4a", photo: "images/mixed-seeds.webp",
+    types: [
+      { type: "Regular", packs: { "50 g": 0, "100 g": 0, "250 g": 0, "500 g": 0 } }
+    ] },
+  { cat: "spice", name: "Green cardamom", te: "యాలకులు", icon: "pod", photo: "images/green-cardamom.webp",
+    types: [
+      { type: "6 mm", packs: { "25 g": 0, "50 g": 0, "100 g": 0, "250 g": 0 } },
+      { type: "7 mm", packs: { "25 g": 0, "50 g": 0, "100 g": 0, "250 g": 0 } },
+      { type: "8 mm (bold)", packs: { "25 g": 0, "50 g": 0, "100 g": 0, "250 g": 0 } }
+    ] },
+  { cat: "spice", name: "Black cardamom", te: "పెద్ద యాలకులు", icon: "pod:#4a3426", photo: "images/black-cardamom.webp",
+    types: [
+      { type: "Regular", packs: { "25 g": 0, "50 g": 0, "100 g": 0, "250 g": 0 } }
+    ] },
+  { cat: "spice", name: "Cinnamon", te: "దాల్చిన చెక్క", icon: "stick", photo: "images/cinnamon.webp",
+    types: [
+      { type: "Regular (cassia)", packs: { "50 g": 0, "100 g": 0, "250 g": 0, "500 g": 0 } },
+      { type: "Ceylon", packs: { "50 g": 0, "100 g": 0, "250 g": 0, "500 g": 0 } }
+    ] },
+  { cat: "spice", name: "Cloves", te: "లవంగాలు", icon: "clove", photo: "images/cloves.webp",
+    types: [
+      { type: "Regular", packs: { "50 g": 0, "100 g": 0, "250 g": 0, "500 g": 0 } }
+    ] },
+  { cat: "spice", name: "Bay leaf (Biryani leaf)", te: "బిర్యానీ ఆకు", icon: "leaf", photo: "images/bay-leaf.webp",
+    types: [
+      { type: "Regular", packs: { "25 g": 0, "50 g": 0, "100 g": 0, "250 g": 0 } }
+    ] },
+  { cat: "spice", name: "Star anise", te: "అనాస పువ్వు", icon: "star", photo: "images/star-anise.webp",
+    types: [
+      { type: "Regular", packs: { "25 g": 0, "50 g": 0, "100 g": 0, "250 g": 0 } }
+    ] },
+  { cat: "spice", name: "Mace (Japatri)", te: "జాపత్రి", icon: "mace", photo: "images/mace.webp",
+    types: [
+      { type: "Regular", packs: { "25 g": 0, "50 g": 0, "100 g": 0, "250 g": 0 } }
+    ] },
+  { cat: "spice", name: "Nutmeg", te: "జాజికాయ", icon: "nutmeg", photo: "images/nutmeg.webp",
+    types: [
+      { type: "Regular", packs: { "25 g": 0, "50 g": 0, "100 g": 0, "250 g": 0 } }
+    ] },
+  { cat: "spice", name: "Black stone flower", te: "రాతి పువ్వు", icon: "lichen", photo: "images/black-stone-flower.webp",
+    types: [
+      { type: "Regular", packs: { "25 g": 0, "50 g": 0, "100 g": 0, "250 g": 0 } }
+    ] },
+  { cat: "spice", name: "Marathi moggu", te: "మరాఠీ మొగ్గ", icon: "moggu", photo: "images/marathi-moggu.webp",
+    types: [
+      { type: "Regular", packs: { "25 g": 0, "50 g": 0, "100 g": 0, "250 g": 0 } }
+    ] },
+  { cat: "spice", name: "Shahi jeera", te: "షాజీరా", icon: "grain:#3b2a1e", photo: "images/shahi-jeera.webp",
+    types: [
+      { type: "Regular", packs: { "25 g": 0, "50 g": 0, "100 g": 0, "250 g": 0 } }
+    ] },
+  { cat: "spice", name: "Cumin (Jeera)", te: "జీలకర్ర", icon: "grain:#8a6a40", photo: "images/cumin.webp",
+    types: [
+      { type: "Regular", packs: { "50 g": 0, "100 g": 0, "250 g": 0, "500 g": 0 } }
+    ] },
+  { cat: "spice", name: "Fennel (Sompu)", te: "సోంపు", icon: "grain:#8aa04a", photo: "images/fennel.webp",
+    types: [
+      { type: "Regular", packs: { "50 g": 0, "100 g": 0, "250 g": 0, "500 g": 0 } },
+      { type: "Lucknowi (fine)", packs: { "50 g": 0, "100 g": 0, "250 g": 0, "500 g": 0 } }
+    ] },
+  { cat: "spice", name: "Black pepper", te: "మిరియాలు", icon: "pepper", photo: "images/black-pepper.webp",
+    types: [
+      { type: "Regular", packs: { "50 g": 0, "100 g": 0, "250 g": 0, "500 g": 0 } },
+      { type: "Bold", packs: { "50 g": 0, "100 g": 0, "250 g": 0, "500 g": 0 } }
+    ] },
+  { cat: "spice", name: "Coriander seeds", te: "ధనియాలు", icon: "pepper:#c4a46a", photo: "images/coriander-seeds.webp",
+    types: [
+      { type: "Regular", packs: { "50 g": 0, "100 g": 0, "250 g": 0, "500 g": 0 } }
+    ] },
+  { cat: "spice", name: "Poppy seeds (Khus khus)", te: "గసగసాలు", icon: "seed:#efe9dc", photo: "images/poppy-seeds.webp",
+    types: [
+      { type: "Regular", packs: { "25 g": 0, "50 g": 0, "100 g": 0, "250 g": 0 } }
+    ] },
+  { cat: "spice", name: "Dry red chillies", te: "ఎండు మిరపకాయలు", icon: "chilli", photo: "images/dry-red-chillies.webp",
+    types: [
+      { type: "Guntur", packs: { "50 g": 0, "100 g": 0, "250 g": 0, "500 g": 0 } },
+      { type: "Byadgi", packs: { "50 g": 0, "100 g": 0, "250 g": 0, "500 g": 0 } },
+      { type: "Kashmiri", packs: { "50 g": 0, "100 g": 0, "250 g": 0, "500 g": 0 } }
+    ] },
+  { cat: "spice", name: "Kasuri methi", te: "కసూరి మేతి", icon: "leaf:#6a8a3a", photo: "images/kasuri-methi.webp",
+    types: [
+      { type: "Regular", packs: { "25 g": 0, "50 g": 0, "100 g": 0, "250 g": 0 } }
+    ] },
+  { cat: "spice", name: "Saffron (Kesar)", te: "కుంకుమ పువ్వు", icon: "saffron", photo: "images/saffron.webp",
+    types: [
+      { type: "Kashmiri", packs: { "1 g": 0, "2 g": 0, "5 g": 0 } },
+      { type: "Iranian", packs: { "1 g": 0, "2 g": 0, "5 g": 0 } }
+    ] },
+  { cat: "masala", name: "Biryani masala powder", te: "బిర్యానీ మసాలా", icon: "heap:#8a4a24", photo: "images/biryani-masala-powder.webp",
+    types: [
+      { type: "Regular", packs: { "50 g": 0, "100 g": 0, "200 g": 0, "500 g": 0 } }
+    ] },
+  { cat: "masala", name: "Garam masala powder", te: "గరం మసాలా", icon: "heap:#6b3a20", photo: "images/garam-masala-powder.webp",
+    types: [
+      { type: "Regular", packs: { "50 g": 0, "100 g": 0, "200 g": 0, "500 g": 0 } }
+    ] },
+  { cat: "masala", name: "Chicken masala", te: "చికెన్ మసాలా", icon: "heap:#b5462a", photo: "images/chicken-masala.webp",
+    types: [
+      { type: "Regular", packs: { "50 g": 0, "100 g": 0, "200 g": 0, "500 g": 0 } }
+    ] },
+  { cat: "masala", name: "Mutton masala", te: "మటన్ మసాలా", icon: "heap:#7a2e1c", photo: "images/mutton-masala.webp",
+    types: [
+      { type: "Regular", packs: { "50 g": 0, "100 g": 0, "200 g": 0, "500 g": 0 } }
+    ] },
+  { cat: "masala", name: "Turmeric powder", te: "పసుపు", icon: "heap:#e8a813", photo: "images/turmeric-powder.webp",
+    types: [
+      { type: "Regular", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } }
+    ] },
+  { cat: "masala", name: "Red chilli powder", te: "కారం", icon: "heap:#c62a1a", photo: "images/red-chilli-powder.webp",
+    types: [
+      { type: "Guntur (hot)", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } },
+      { type: "Kashmiri (mild)", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } }
+    ] },
+  { cat: "masala", name: "Coriander powder", te: "ధనియాల పొడి", icon: "heap:#a8864a", photo: "images/coriander-powder.webp",
+    types: [
+      { type: "Regular", packs: { "100 g": 0, "250 g": 0, "500 g": 0, "1 kg": 0 } }
+    ] },
+  { cat: "masala", name: "Cumin powder", te: "జీలకర్ర పొడి", icon: "heap:#8a6a40", photo: "images/cumin-powder.webp",
+    types: [
+      { type: "Regular", packs: { "50 g": 0, "100 g": 0, "200 g": 0, "500 g": 0 } }
+    ] },
+  { cat: "masala", name: "Ginger garlic paste", te: "అల్లం వెల్లుల్లి పేస్ట్", icon: "jar", photo: "images/ginger-garlic-paste.webp",
+    types: [
+      { type: "Regular", packs: { "50 g": 0, "100 g": 0, "200 g": 0, "500 g": 0 } }
+    ] },
+  { cat: "masala", name: "Fried onions (Birista)", te: "వేయించిన ఉల్లిపాయలు", icon: "flakes", photo: "images/fried-onions.webp",
+    types: [
+      { type: "Regular", packs: { "50 g": 0, "100 g": 0, "200 g": 0, "500 g": 0 } }
+    ] },
+  { cat: "masala", name: "Kewra water", te: "కేవడా నీళ్ళు", icon: "bottle", photo: "images/kewra-water.webp",
+    types: [
+      { type: "Regular", packs: { "1 bottle": 0 } }
+    ] },
+  { cat: "masala", name: "Rose water", te: "రోజ్ వాటర్", icon: "bottle:#f6dde4", photo: "images/rose-water.webp",
+    types: [
+      { type: "Regular", packs: { "1 bottle": 0 } }
+    ] },
+  { cat: "masala", name: "Food colour (biryani orange)", te: "", icon: "packet", photo: "images/food-colour.webp",
+    types: [
+      { type: "Regular", packs: { "1 packet": 0 } }
+    ] },
+  { cat: "masala", name: "Biryani whole spice kit", te: "", icon: "packet:#5f8a3a", photo: "images/biryani-whole-spice-kit.webp",
+    types: [
+      { type: "Regular", packs: { "1 packet": 0 } }
+    ] }
+];
+
+/* ---------------- nothing below needs editing ---------------- */
+/* Drawn product pictures (no photos needed). Each draws on a 100 x 100 square. */
+const rep = (s, at) => at.map(([x, y, r, k]) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ') scale(' + k + ') translate(-50 -50)">' + s + '</g>').join("");
+const ICONS = {
+  almond: c => rep('<path d="M50 14C70 30 74 60 60 80C54 88 46 88 40 80C26 60 30 30 50 14Z" fill="' + (c || "#b5793f") + '"/><path d="M50 24C47 42 47 62 50 80M43 36C41 50 42 64 45 75M57 36C59 50 58 64 55 75" stroke="#6e4220" stroke-width="2.4" fill="none" opacity=".45"/>', [[32, 50, -28, .62], [68, 46, 24, .62], [50, 66, 85, .56]]),
+  cashew: c => rep('<path d="M28 34C28 16 56 10 70 24C84 38 84 64 68 78C58 87 44 84 47 74C50 66 62 60 60 47C58 36 44 34 40 43C35 52 28 48 28 34Z" fill="' + (c || "#ecd6a6") + '" stroke="#c49a5a" stroke-width="2"/>', [[36, 44, -20, .6], [64, 58, 150, .6], [62, 30, 60, .45]]),
+  pista: c => rep('<ellipse cx="50" cy="50" rx="22" ry="32" fill="#dcc49a" stroke="#b89868" stroke-width="2"/><path d="M50 22C38 34 36 64 50 80C64 64 62 34 50 22Z" fill="' + (c || "#8fb03e") + '"/><path d="M50 30C46 44 46 62 50 72" stroke="#6b3a5a" stroke-width="3" opacity=".5" fill="none"/>', [[34, 52, -20, .62], [66, 48, 25, .62]]),
+  walnut: c => rep('<path d="M50 18C74 18 84 38 82 54C80 74 64 84 50 84C36 84 20 74 18 54C16 38 26 18 50 18Z" fill="' + (c || "#b98b57") + '"/><path d="M50 20V82M30 36C38 40 38 48 30 52M30 62C38 64 38 72 32 76M70 36C62 40 62 48 70 52M70 62C62 64 62 72 68 76M40 28C44 34 44 40 40 44M60 28C56 34 56 40 60 44" stroke="#7a5430" stroke-width="2.6" fill="none"/>', [[38, 46, -10, .62], [64, 60, 15, .6]]),
+  raisin: c => rep('<ellipse cx="50" cy="50" rx="30" ry="22" fill="' + (c || "#8a9a3a") + '"/><path d="M30 46C40 40 52 56 70 46" stroke="#000" stroke-width="3" opacity=".22" fill="none"/>', [[30, 36, 20, .45], [56, 32, -15, .45], [74, 50, 35, .45], [40, 58, -30, .45], [62, 70, 10, .45], [30, 74, 50, .42]]),
+  date: c => rep('<ellipse cx="50" cy="50" rx="18" ry="36" fill="' + (c || "#5b2a14") + '"/><ellipse cx="43" cy="38" rx="4" ry="14" fill="#fff" opacity=".22"/><path d="M40 66C46 70 54 70 60 64" stroke="#000" stroke-width="2" opacity=".25" fill="none"/>', [[34, 50, -20, .7], [64, 52, 18, .7]]),
+  fig: c => rep('<path d="M50 20C56 20 56 28 60 32C76 40 82 58 74 72C66 84 34 84 26 72C18 58 24 40 40 32C44 28 44 20 50 20Z" fill="' + (c || "#a77b4f") + '"/><path d="M50 14V24" stroke="#5a3a20" stroke-width="5"/><path d="M36 54C44 60 56 60 64 54" stroke="#6e4b2a" stroke-width="2.4" fill="none" opacity=".6"/>', [[36, 52, -12, .62], [66, 54, 14, .62]]),
+  apricot: c => rep('<circle cx="50" cy="52" r="32" fill="' + (c || "#ee9b2b") + '"/><path d="M50 22C42 40 42 64 50 84" stroke="#b8661a" stroke-width="3" fill="none"/><circle cx="38" cy="40" r="7" fill="#fff" opacity=".2"/>', [[34, 48, 0, .6], [66, 56, 20, .6]]),
+  coconut: c => '<path d="M14 54A36 36 0 0 0 86 54Z" fill="#6b4423"/><path d="M20 54A30 30 0 0 0 80 54Z" fill="#f6f0e2"/><rect x="12" y="50" width="76" height="6" rx="3" fill="#8a5a33"/>',
+  makhana: c => rep('<circle cx="50" cy="50" r="30" fill="#f7f2e8" stroke="#d8ccb8" stroke-width="3"/><path d="M36 42C42 36 52 34 60 40" stroke="#c9b9a0" stroke-width="3" fill="none"/><circle cx="58" cy="60" r="6" fill="#8a6a4a" opacity=".7"/>', [[32, 40, 0, .5], [66, 38, 40, .48], [48, 66, 80, .52], [76, 66, 10, .4]]),
+  peanut: c => rep('<path d="M50 14C64 14 68 30 62 42C58 48 58 52 62 58C68 70 64 86 50 86C36 86 32 70 38 58C42 52 42 48 38 42C32 30 36 14 50 14Z" fill="' + (c || "#d7b07a") + '" stroke="#b08a52" stroke-width="2"/><path d="M42 26L58 30M40 66L60 70M44 76L56 78" stroke="#a07a48" stroke-width="2" opacity=".6"/>', [[36, 50, -30, .62], [64, 50, 25, .62]]),
+  seed: c => rep('<ellipse cx="50" cy="50" rx="26" ry="15" fill="' + (c || "#efe7d3") + '" stroke="#000" stroke-opacity=".15" stroke-width="3"/>', [[28, 34, 20, .42], [50, 28, -30, .42], [72, 36, 60, .42], [34, 54, -50, .42], [58, 50, 10, .42], [78, 58, -20, .42], [26, 74, 40, .42], [48, 72, -10, .42], [70, 78, 30, .42], [44, 90, 0, .36]]),
+  grain: c => rep('<path d="M50 18C58 30 58 70 50 82C42 70 42 30 50 18Z" fill="' + (c || "#8a6a40") + '"/><path d="M50 24V76" stroke="#000" stroke-opacity=".25" stroke-width="2"/>', [[28, 36, 30, .45], [48, 30, -20, .45], [70, 34, 50, .45], [36, 58, -60, .45], [60, 56, 20, .45], [78, 64, -30, .45], [30, 78, 10, .45], [54, 78, 70, .45]]),
+  pepper: c => rep('<circle cx="50" cy="50" r="22" fill="' + (c || "#2e2420") + '"/><path d="M38 44C44 40 52 42 56 48M42 58C48 62 56 60 60 54" stroke="#fff" stroke-opacity=".25" stroke-width="3" fill="none"/>', [[30, 36, 0, .55], [54, 30, 40, .55], [74, 42, 80, .55], [38, 58, 20, .55], [62, 58, 60, .55], [30, 78, 10, .55], [54, 80, 30, .55], [76, 70, 0, .55]]),
+  pod: c => rep('<path d="M50 12C66 28 68 66 54 86C52 89 48 89 46 86C32 66 34 28 50 12Z" fill="' + (c || "#7dae46") + '"/><path d="M50 18V84M42 30C38 48 40 68 46 80M58 30C62 48 60 68 54 80" stroke="#000" stroke-opacity=".2" stroke-width="2.4" fill="none"/>', [[32, 50, -30, .6], [56, 46, 5, .6], [74, 56, 35, .55]]),
+  stick: c => rep('<rect x="18" y="40" width="64" height="20" rx="6" fill="' + (c || "#9a5a2c") + '"/><ellipse cx="82" cy="50" rx="5" ry="10" fill="#6e3c1a"/><path d="M78 44C84 46 84 54 78 56" stroke="#c88a54" stroke-width="2" fill="none"/><path d="M22 46H76M22 54H76" stroke="#000" stroke-opacity=".18" stroke-width="2"/>', [[50, 34, -18, .9], [50, 62, -8, .9]]),
+  clove: c => rep('<path d="M50 34V86" stroke="' + (c || "#5b3420") + '" stroke-width="7" stroke-linecap="round"/><circle cx="50" cy="26" r="11" fill="#6e4028"/><path d="M38 34L50 40L62 34L58 46H42Z" fill="#5b3420"/>', [[30, 50, -25, .62], [52, 46, 5, .62], [72, 52, 30, .62]]),
+  leaf: c => rep('<path d="M50 10C72 28 72 66 50 90C28 66 28 28 50 10Z" fill="' + (c || "#7f8f3c") + '"/><path d="M50 16V88M50 36L38 28M50 50L36 42M50 64L38 58M50 36L62 28M50 50L64 42M50 64L62 58" stroke="#000" stroke-opacity=".2" stroke-width="2" fill="none"/>', [[38, 50, -25, .8], [64, 52, 25, .8]]),
+  star: c => '<g transform="translate(50 50)">' + [0, 45, 90, 135, 180, 225, 270, 315].map(a => '<path transform="rotate(' + a + ')" d="M0 0C-7 -8 -6 -28 0 -38C6 -28 7 -8 0 0Z" fill="' + (c || "#7b3c20") + '" stroke="#4e2410" stroke-width="1.5"/><circle transform="rotate(' + a + ')" cx="0" cy="-22" r="3" fill="#c48a4a"/>').join("") + '<circle r="6" fill="#4e2410"/></g>',
+  mace: c => rep('<path d="M30 70C24 50 34 24 50 18C66 24 76 50 70 70C62 82 38 82 30 70Z" fill="' + (c || "#d0612a") + '"/><path d="M40 70C36 52 42 34 50 26M60 70C64 52 58 34 50 26M50 30V74M34 54C42 50 58 50 66 54" stroke="#fbe2c4" stroke-opacity=".6" stroke-width="2.4" fill="none"/>', [[36, 50, -20, .7], [64, 52, 20, .7]]),
+  nutmeg: c => rep('<ellipse cx="50" cy="50" rx="28" ry="34" fill="' + (c || "#8b5a33") + '"/><path d="M30 40C40 36 46 44 56 40C64 36 70 44 72 50M28 58C38 54 46 62 56 58C64 54 70 60 72 66" stroke="#5a361b" stroke-width="2.6" fill="none"/>', [[36, 50, -10, .62], [66, 54, 15, .62]]),
+  lichen: c => rep('<path d="M20 50C16 34 34 20 48 26C58 16 78 24 78 40C90 50 82 72 66 72C58 84 36 82 32 70C18 70 14 58 20 50Z" fill="' + (c || "#6e6a62") + '"/><circle cx="40" cy="44" r="5" fill="#d9d4c6"/><circle cx="60" cy="40" r="4" fill="#d9d4c6"/><circle cx="52" cy="60" r="6" fill="#d9d4c6"/><circle cx="68" cy="56" r="3" fill="#d9d4c6"/><circle cx="32" cy="60" r="3" fill="#d9d4c6"/>', [[38, 44, 0, .62], [64, 62, 40, .6]]),
+  moggu: c => rep('<path d="M50 30C62 30 66 50 62 70C58 86 42 86 38 70C34 50 38 30 50 30Z" fill="' + (c || "#5a3a24") + '"/><path d="M38 34C42 22 58 22 62 34Z" fill="#3a2414"/><path d="M50 18V26" stroke="#3a2414" stroke-width="4"/><path d="M44 46C46 60 46 70 46 78M56 46C54 60 54 70 54 78" stroke="#000" stroke-opacity=".2" stroke-width="2" fill="none"/>', [[32, 52, -20, .62], [54, 46, 5, .62], [74, 54, 25, .58]]),
+  chilli: c => rep('<path d="M28 22C22 28 26 38 34 46C46 58 56 72 74 84C80 88 84 84 80 78C70 62 60 44 46 30C40 24 34 18 28 22Z" fill="' + (c || "#c3241c") + '"/><path d="M26 22C22 16 18 12 12 12" stroke="#5a7a2a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M40 34C50 44 60 56 70 70" stroke="#fff" stroke-opacity=".25" stroke-width="3" fill="none"/>', [[46, 44, 0, .7], [58, 62, 15, .7]]),
+  saffron: c => '<path d="M50 84C40 66 28 52 20 30M50 84C46 62 44 46 44 22M50 84C54 62 58 44 64 22M50 84C60 66 72 54 82 34M50 84C48 70 36 60 30 46M50 84C56 70 66 62 74 50" stroke="' + (c || "#c4121c") + '" stroke-width="3.4" fill="none" stroke-linecap="round"/><g fill="#f08a1c"><circle cx="20" cy="30" r="3"/><circle cx="44" cy="22" r="3"/><circle cx="64" cy="22" r="3"/><circle cx="82" cy="34" r="3"/><circle cx="30" cy="46" r="3"/><circle cx="74" cy="50" r="3"/></g>',
+  heap: c => '<path d="M10 80C18 60 34 34 50 32C66 34 82 60 90 80Z" fill="' + (c || "#8a4a24") + '"/><path d="M30 58C38 52 44 50 50 50M54 44C60 46 66 52 70 60" stroke="#fff" stroke-opacity=".22" stroke-width="3" fill="none"/><rect x="6" y="78" width="88" height="8" rx="4" fill="#000" opacity=".12"/>',
+  flakes: c => rep('<path d="M20 50C30 30 70 30 80 50C70 42 30 42 20 50Z" fill="' + (c || "#a5612b") + '"/>', [[30, 36, 20, .5], [60, 30, -30, .5], [74, 52, 40, .5], [40, 56, -10, .5], [26, 72, 30, .5], [56, 74, -40, .5], [76, 76, 10, .45]]),
+  jar: c => '<rect x="26" y="34" width="48" height="52" rx="8" fill="' + (c || "#e9dcc0") + '" stroke="#b49a6a" stroke-width="2.4"/><rect x="22" y="22" width="56" height="14" rx="4" fill="#c0392b"/><rect x="32" y="50" width="36" height="20" rx="3" fill="#fff" opacity=".7"/><path d="M38 60H62" stroke="#c0392b" stroke-width="3"/>',
+  bottle: c => '<path d="M42 12H58V30C70 36 72 44 72 54V84C72 88 68 90 64 90H36C32 90 28 88 28 84V54C28 44 30 36 42 30Z" fill="' + (c || "#d9efe8") + '" stroke="#6a9a8a" stroke-width="2.4"/><rect x="40" y="8" width="20" height="8" rx="2" fill="#2f6a5a"/><rect x="32" y="56" width="36" height="20" rx="3" fill="#fff" opacity=".8"/><path d="M38 66H62" stroke="#2f6a5a" stroke-width="3"/>',
+  packet: c => '<path d="M24 22L30 16L36 22L42 16L48 22L54 16L60 22L66 16L72 22L76 18V84C76 88 72 90 68 90H32C28 90 24 88 24 84Z" fill="' + (c || "#f07a1a") + '"/><rect x="32" y="42" width="36" height="28" rx="4" fill="#fff" opacity=".85"/><circle cx="50" cy="56" r="8" fill="' + (c || "#f07a1a") + '"/>',
+  mixed: c => rep('<path d="M50 14C70 30 74 60 60 80C54 88 46 88 40 80C26 60 30 30 50 14Z" fill="#b5793f"/>', [[66, 46, 24, .55], [46, 66, 80, .5]]) + rep('<path d="M28 34C28 16 56 10 70 24C84 38 84 64 68 78C58 87 44 84 47 74C50 66 62 60 60 47C58 36 44 34 40 43C35 52 28 48 28 34Z" fill="#ecd6a6" stroke="#c49a5a" stroke-width="2"/>', [[32, 38, -20, .5]]) + rep('<ellipse cx="50" cy="50" rx="30" ry="22" fill="#2d1c2a"/>', [[26, 70, 10, .32], [80, 26, 40, .32], [76, 78, -20, .32]]) + rep('<ellipse cx="50" cy="50" rx="30" ry="22" fill="#8a9a3a"/>', [[50, 22, 0, .3], [22, 50, 60, .3]])
+};
+function iconSVG(spec) {
+  const [k, c] = String(spec || "").split(":");
+  const f = ICONS[k] || ICONS.heap;
+  return '<svg viewBox="0 0 100 100" aria-hidden="true">' + f(c) + '</svg>';
+}
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const inr = n => "₹" + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+const KEY = "rst-cart-v2";
+
+PRODUCTS.forEach((p, i) => { p.i = i; p.opts = []; p.types.forEach(t => Object.entries(t.packs).forEach(([pack, price]) => p.opts.push({ type: t.type, pack, price: Number(price) || 0, key: p.name + "|" + t.type + "|" + pack }))); });
+const OPT = {}; PRODUCTS.forEach(p => p.opts.forEach(o => OPT[o.key] = { p, o }));
+
+let cart = {};
+try { cart = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { cart = {}; }
+for (const k of Object.keys(cart)) if (!OPT[k] || !(cart[k] > 0)) delete cart[k];
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} };
+
+const pic = p => p.photo ? '<img src="' + esc(p.photo) + '" alt="" loading="lazy" data-i="' + p.i + '">' : iconSVG(p.icon);
+document.addEventListener("error", e => { const im = e.target; if (im.tagName === "IMG" && im.dataset.i) { const p = PRODUCTS[im.dataset.i]; im.parentNode.classList.remove("ph0"); im.outerHTML = iconSVG(p.icon); } }, true);
+const qtyOf = p => p.opts.reduce((s, o) => s + (cart[o.key] || 0), 0);
+const priceText = p => {
+  const ps = p.opts.map(o => o.price).filter(x => x > 0);
+  if (!ps.length) return '<span class="price req">Price on<br>request</span>';
+  const min = Math.min(...ps);
+  return '<span class="price">' + (p.opts.length > 1 ? '<small style="font-weight:400;font-size:12px">from </small>' : '') + inr(min) + '</span>';
+};
+const stepper = (q, act, label) => '<span class="step" role="group" aria-label="' + esc(label) + '"><button type="button" data-act="' + esc(act) + '-" aria-label="Remove one">−</button><span>' + q + '</span><button type="button" data-act="' + esc(act) + '+" aria-label="Add one">+</button></span>';
+
+/* header */
+const ICO = {
+  call: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z"/></svg>',
+  wa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.3 7 13 7 13s7-7.7 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>',
+  map: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m15 5-6-2-6 2v16l6-2 6 2 6-2V3l-6 2Zm0 14-6-2V5l6 2v12Z"/></svg>'
+};
+$("shopName").textContent = SHOP.name;
+$("tag").textContent = SHOP.tagline || "";
+$("owner").textContent = "Prop. " + SHOP.owner;
+$("logo").textContent = SHOP.name.split(/\s+/).filter(w => /^[A-Za-z]/.test(w)).slice(0, 2).map(w => w[0].toUpperCase()).join("");
+$("contact").innerHTML =
+  '<a class="chip" href="tel:+' + esc(SHOP.phone) + '">' + ICO.call + esc(SHOP.phoneShown) + '</a>' +
+  '<a class="chip wa" href="https://wa.me/' + esc(SHOP.phone) + '">' + ICO.wa + 'WhatsApp</a>' +
+  (SHOP.address ? '<span class="chip">' + ICO.pin + esc(SHOP.address) + '</span>' : '<span class="chip ph">' + ICO.pin + 'Shop address (to be added)</span>') +
+  (SHOP.maps ? '<a class="chip" href="' + esc(SHOP.maps) + '">' + ICO.map + 'Directions</a>' : '<span class="chip ph">' + ICO.map + 'Google Maps link (to be added)</span>');
+
+/* tabs */
+let tab = "all";
+function drawTabs() {
+  const all = [{ id: "all", name: "All", icon: "mixed" }].concat(CATS);
+  $("tabs").innerHTML = all.map(c => {
+    const n = c.id === "all" ? PRODUCTS.length : PRODUCTS.filter(p => p.cat === c.id).length;
+    return '<button class="tab" role="tab" type="button" data-tab="' + c.id + '" aria-selected="' + (tab === c.id) + '">' + iconSVG(c.icon) + esc(c.name) + ' <span class="n">' + n + '</span></button>';
+  }).join("");
+}
+
+/* product grid */
+function cardFoot(p) {
+  const q = qtyOf(p);
+  const one = p.opts.length === 1;
+  const btn = q ? stepper(q, (one ? "one" : "sheet"), p.name) : '<button class="add" type="button" data-act="' + (one ? "one+" : "open") + '" aria-label="Add ' + esc(p.name) + '">ADD</button>';
+  return priceText(p) + btn;
+}
+function card(p) {
+  const nt = p.types.length, np = new Set(p.opts.map(o => o.pack)).size;
+  const opt = p.opts.length > 1
+    ? '<button class="opt" type="button" data-act="open">' + (nt > 1 ? '<b>' + nt + ' types</b> · ' : '') + np + ' sizes ▾</button>'
+    : '<span class="opt" style="border:0;padding-left:2px">' + esc(p.opts[0].pack) + '</span>';
+  return '<article class="card" data-p="' + p.i + '">' +
+    '<button class="pic' + (p.photo ? ' ph0' : '') + '" type="button" data-act="open" aria-label="Options for ' + esc(p.name) + '">' + pic(p) + '</button>' +
+    '<div class="nm">' + esc(p.name) + '</div>' + (p.te ? '<div class="te" lang="te">' + esc(p.te) + '</div>' : '') +
+    opt + '<div class="foot">' + cardFoot(p) + '</div></article>';
+}
+function drawGrid() {
+  const q = $("q").value.trim().toLowerCase();
+  const match = p => !q || (p.name + " " + p.te + " " + p.types.map(t => t.type).join(" ")).toLowerCase().includes(q);
+  const cats = (q || tab === "all") ? CATS : CATS.filter(c => c.id === tab);
+  let html = "", any = false;
+  for (const c of cats) {
+    const ps = PRODUCTS.filter(p => p.cat === c.id && match(p));
+    if (!ps.length) continue; any = true;
+    html += '<h2>' + esc(c.name) + '</h2><div class="grid">' + ps.map(card).join("") + '</div>';
+  }
+  $("main").innerHTML = any ? html : '<p class="empty">Nothing matches “' + esc(q) + '”. You can type it in the notes when you send the order.</p>';
+}
+function refreshCard(p) {
+  const el = document.querySelector('.card[data-p="' + p.i + '"] .foot');
+  if (el) el.innerHTML = cardFoot(p);
+}
+
+/* totals */
+function summary() {
+  let items = 0, total = 0, onReq = 0;
+  for (const [k, n] of Object.entries(cart)) { const { o } = OPT[k]; items += n; if (o.price) total += o.price * n; else onReq++; }
+  return { items, total, onReq, lines: Object.keys(cart).length };
+}
+function drawBar() {
+  const s = summary();
+  $("bar").hidden = !s.items;
+  $("barCount").textContent = s.items + (s.items === 1 ? " item" : " items");
+  $("barTotal").textContent = (s.total ? inr(s.total) : "") + (s.onReq ? (s.total ? " + " : "") + s.onReq + " on request" : "");
+}
+
+/* option sheet (types and pack sizes) */
+let openP = null;
+function drawOpt() {
+  const p = PRODUCTS[openP];
+  let h = '<div class="shead"><span class="pic' + (p.photo ? ' ph0' : '') + '">' + pic(p) + '</span><div><h3 id="optTitle">' + esc(p.name) + '</h3>' + (p.te ? '<div class="te" lang="te">' + esc(p.te) + '</div>' : '') + '</div><button class="x" type="button" data-close aria-label="Close">×</button></div>';
+  for (const t of p.types) {
+    if (p.types.length > 1) h += '<div class="vt">' + esc(t.type) + '</div>';
+    for (const o of p.opts.filter(o => o.type === t.type)) {
+      const q = cart[o.key] || 0;
+      h += '<div class="orow"><span class="l"><b>' + esc(o.pack) + '</b><small>' + (o.price ? inr(o.price) : "Price on request") + '</small></span>' +
+        (q ? stepper(q, "k:" + o.key, o.pack) : '<button class="add" type="button" data-act="k:' + esc(o.key) + '+" aria-label="Add ' + esc(t.type + " " + o.pack) + '">ADD</button>') + '</div>';
+    }
+  }
+  const q = qtyOf(p);
+  h += '<button class="done" type="button" data-close>' + (q ? "Done · " + q + " in cart" : "Done") + '</button>';
+  $("optSheet").innerHTML = h;
+}
+function openOpt(i) { openP = i; drawOpt(); show("optVeil"); }
+
+/* cart sheet */
+function buildText() {
+  const keys = Object.keys(cart); if (!keys.length) return "";
+  const s = summary();
+  const L = ["*New order for " + SHOP.name + "*"];
+  const name = $("cname").value.trim(), addr = $("caddr").value.trim(), note = $("cnote").value.trim();
+  if (name) L.push("Name: " + name);
+  L.push(addr ? "Delivery address: " + addr : "Pickup from shop");
+  let n = 0;
+  for (const c of CATS) {
+    const ks = keys.filter(k => OPT[k].p.cat === c.id); if (!ks.length) continue;
+    L.push("", "*" + c.name + "*");
+    for (const k of ks) {
+      const { p, o } = OPT[k], q = cart[k];
+      const what = p.name + (p.types.length > 1 ? ", " + o.type : "") + ", " + o.pack + " x " + q;
+      L.push((++n) + ". " + what + " = " + (o.price ? inr(o.price * q) : "price on request"));
+    }
+  }
+  L.push("", "Items: " + s.items);
+  const rq = s.onReq + (s.onReq === 1 ? " item" : " items") + " price on request";
+  L.push("Total: " + (s.total ? inr(s.total) + (s.onReq ? " + " + rq : "") : "price on request"));
+  if (note) L.push("", "Notes: " + note);
+  return L.join("\n");
+}
+function drawCart() {
+  const keys = Object.keys(cart);
+  if (!keys.length) { hide("cartVeil"); return; }
+  $("lines").innerHTML = keys.map(k => {
+    const { p, o } = OPT[k], q = cart[k];
+    return '<div class="line"><span class="pic' + (p.photo ? ' ph0' : '') + '">' + pic(p) + '</span><span class="l"><b>' + esc(p.name) + '</b><small>' + esc((p.types.length > 1 ? o.type + " · " : "") + o.pack) + (o.price ? " · " + inr(o.price) + " each" : "") + '</small></span>' +
+      stepper(q, "k:" + k, p.name + " " + o.pack) + '<span class="amt">' + (o.price ? inr(o.price * q) : '<small style="font-weight:400;color:var(--mute)">on request</small>') + '</span></div>';
+  }).join("");
+  const s = summary();
+  $("total").textContent = s.total ? inr(s.total) + (s.onReq ? " + more" : "") : "On request";
+  $("totalNote").textContent = s.onReq ? s.onReq + (s.onReq === 1 ? " item has" : " items have") + " no price yet. The shop will confirm the final amount." : "The shop will confirm the final amount on WhatsApp.";
+  refreshSend();
+}
+function refreshSend() {
+  const t = buildText();
+  $("send").href = t ? "https://wa.me/" + SHOP.phone + "?text=" + encodeURIComponent(t) : "#";
+}
+
+/* open / close */
+let lastFocus = null;
+function show(id) { lastFocus = document.activeElement; $(id).hidden = false; document.body.classList.add("lock"); const b = $(id).querySelector("[data-close]"); if (b) b.focus(); }
+function hide(id) { $(id).hidden = true; if ($("optVeil").hidden && $("cartVeil").hidden) { document.body.classList.remove("lock"); if (lastFocus && document.contains(lastFocus)) lastFocus.focus(); } }
+
+/* changing quantities */
+function bump(key, d) {
+  const n = (cart[key] || 0) + d;
+  if (n > 0) cart[key] = Math.min(n, 99); else delete cart[key];
+  save(); refreshCard(OPT[key].p); drawBar();
+  if (!$("optVeil").hidden) drawOpt();
+  if (!$("cartVeil").hidden) drawCart();
+}
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-tab],[data-act],[data-close]");
+  if (!t) { if (e.target.classList.contains("veil")) hide(e.target.id); return; }
+  if (t.dataset.tab) { tab = t.dataset.tab; $("q").value = ""; drawTabs(); drawGrid(); const y = $("main").getBoundingClientRect().top + window.scrollY - document.querySelector(".top").offsetHeight; if (window.scrollY > y) window.scrollTo(0, y); return; }
+  if (t.hasAttribute("data-close")) { hide(t.closest(".veil").id); return; }
+  const act = t.dataset.act, cardEl = t.closest(".card"), p = cardEl ? PRODUCTS[cardEl.dataset.p] : null;
+  if (act === "open" || act === "sheet+" || act === "sheet-") return openOpt(p.i);
+  if (act === "one+" || act === "one-") return bump(p.opts[0].key, act.endsWith("+") ? 1 : -1);
+  if (act.startsWith("k:")) return bump(act.slice(2, -1), act.endsWith("+") ? 1 : -1);
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") { if (!$("optVeil").hidden) hide("optVeil"); else if (!$("cartVeil").hidden) hide("cartVeil"); } });
+$("q").addEventListener("input", drawGrid);
+$("openCart").addEventListener("click", () => { drawCart(); show("cartVeil"); });
+for (const id of ["cname", "caddr", "cnote"]) $(id).addEventListener("input", refreshSend);
+$("send").addEventListener("click", e => { if (!buildText()) e.preventDefault(); });
+$("copy").addEventListener("click", async () => {
+  const t = buildText(); if (!t) return;
+  try { await navigator.clipboard.writeText(t); $("msg").textContent = "Order copied. Paste it in a WhatsApp chat with " + SHOP.phoneShown + "."; }
+  catch (err) { $("msg").textContent = "Copy is not allowed here. Use the green button instead."; }
+});
+let armed = false;
+$("clear").addEventListener("click", () => {
+  if (!armed) { armed = true; $("clear").textContent = "Tap again to clear"; setTimeout(() => { armed = false; $("clear").textContent = "Clear cart"; }, 3000); return; }
+  armed = false; $("clear").textContent = "Clear cart";
+  cart = {}; save(); drawGrid(); drawBar(); hide("cartVeil");
+});
+
+drawTabs(); drawGrid(); drawBar();
+}
+</script>
+</body>
+</html>
