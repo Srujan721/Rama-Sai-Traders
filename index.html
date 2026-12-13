@@ -52,11 +52,11 @@ header .wrap{position:relative;z-index:1}
 .art-t{top:0;right:104px;width:88px}
 .art-s{top:104px;right:0;width:50px}
 .art-b{bottom:0;right:0;width:130px}
-/* phones: same art without the star anise, cinnamon moved to the right end so it clears the Directions button */
+/* phones: same art without the star anise, cinnamon at the right end */
 .art-bp{bottom:0;right:0;width:59px}
 @media(max-width:699px){.art-b{display:none}}
 @media(min-width:700px){.art-bp{display:none}}
-.hd{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand badge" "chips chips";column-gap:10px;align-items:center}
+.hd{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand badge";column-gap:10px;align-items:center}
 .brand{grid-area:brand;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .badge{grid-area:badge;align-self:start;width:104px;margin:-4px -2px 0 0;background:var(--hd1);border-radius:50%;box-shadow:0 0 0 6px var(--hd1)}
 .laurel{display:block;width:100%;height:auto}
@@ -202,6 +202,13 @@ label{display:block;font-size:13.5px;font-weight:700;margin:14px 0 4px}
 .acard .areview{display:inline-flex;align-items:center;gap:8px;margin-top:14px;min-height:44px;padding:0 16px;border-radius:10px;background:var(--go);color:#fff;font-weight:800;text-decoration:none}
 .acard .areview svg{width:20px;height:20px}
 footer{color:var(--mute);font-size:12.5px;padding:26px 0 10px}
+.acard .acall{display:inline-flex;align-items:center;gap:8px;margin-top:12px;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--go);color:var(--go);font-weight:800;text-decoration:none}
+.acard .acall svg{width:20px;height:20px}
+/* round WhatsApp button, bottom right on every screen; it moves up above the cart bar and hides while a sheet is open */
+.wafab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:31;width:56px;height:56px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.wafab svg{width:32px;height:32px}
+.bar:not([hidden]) ~ .wafab{bottom:calc(88px + env(safe-area-inset-bottom))}
+body.lock .wafab{visibility:hidden}
 .tst[hidden]{display:none}
 .tgrid{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;padding:2px 2px 10px}
 .tcard{flex:0 0 min(300px,84%);scroll-snap-align:start;background:var(--card);border:1px solid var(--cardline);border-radius:16px;padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;margin:0}
@@ -231,7 +238,7 @@ footer{color:var(--mute);font-size:12.5px;padding:26px 0 10px}
   .ticker{margin-top:12px}.tick{font-size:14px;padding:9px 0}
   header{padding:0 0 22px;border-radius:0 0 26px 26px}
   .hd{padding-top:20px}
-  .hd{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"brand . badge" "chips chips badge";column-gap:28px}
+  .hd{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"brand . badge";column-gap:28px}
   .brand{flex-direction:row;align-items:center;gap:22px}
   .own{padding-left:22px;border-left:1px solid rgba(224,187,115,.45);min-height:58px;gap:10px}
   .owner{font-size:17px}
@@ -265,10 +272,8 @@ footer{color:var(--mute);font-size:12.5px;padding:26px 0 10px}
     <div class="brand">
       <div class="logo" id="logo" aria-hidden="true"></div>
       <h1 id="shopName"></h1>
-      <div class="own"><svg class="seal" viewBox="0 0 24 30" aria-hidden="true"><path d="M7 19L4 29L8.5 26.5L11 30L13 20Z M17 19L20 29L15.5 26.5L13 30L11 20Z" fill="var(--golddk)"/><path d="M23 12L21.4 13.9L22.2 16.2L20 17.3L19.8 19.8L17.3 20L16.2 22.2L13.9 21.4L12 23L10.1 21.4L7.8 22.2L6.7 20L4.2 19.8L4 17.3L1.8 16.2L2.6 13.9L1 12L2.6 10.1L1.8 7.8L4 6.7L4.2 4.2L6.7 4L7.8 1.8L10.1 2.6L12 1L13.9 2.6L16.2 1.8L17.3 4L19.8 4.2L20 6.7L22.2 7.8L21.4 10.1Z" fill="var(--gold)"/><circle cx="12" cy="12" r="7.2" fill="none" stroke="var(--hd1)" stroke-width="1"/><path d="M12 7.8L13.2 10.8L16.4 11L13.9 13L14.7 16.1L12 14.4L9.3 16.1L10.1 13L7.6 11L10.8 10.8Z" fill="var(--hd1)"/></svg><p class="owner"><small>Proprietor</small><span id="owner"></span></p></div>
     </div>
     <div class="badge" id="badge" hidden></div>
-    <div class="chips" id="contact"></div>
   </div>
 </header>
 
@@ -287,6 +292,8 @@ footer{color:var(--mute);font-size:12.5px;padding:26px 0 10px}
 
 <section class="wrap about" id="about" aria-labelledby="aboutTitle" hidden><h2 id="aboutTitle">About us</h2><div class="acard" id="aboutBody"></div></section>
 
+<section class="wrap about" id="contactUs" aria-labelledby="contactTitle"><h2 id="contactTitle">Contact us</h2><div class="acard" id="contactBody"></div></section>
+
 <div class="wrap"><footer>Packaging may vary depending on stock availability and the time of ordering. Product quality remains the same. Prices and stock are confirmed by the shop on WhatsApp before delivery. Pictures are for illustration purposes only.</footer></div>
 
 <div class="bar" id="bar" hidden>
@@ -297,6 +304,8 @@ footer{color:var(--mute);font-size:12.5px;padding:26px 0 10px}
     </button>
   </div>
 </div>
+
+<a class="wafab" id="waFab" href="#" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3.2A12.7 12.7 0 0 0 5.1 22.4L3.4 28.6l6.4-1.7A12.7 12.7 0 1 0 16 3.2Zm0 23.2a10.5 10.5 0 0 1-5.4-1.5l-.4-.2-3.8 1 1-3.7-.2-.4A10.5 10.5 0 1 1 16 26.4Zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.6 8.6 0 0 1-2.5-1.6 9.6 9.6 0 0 1-1.8-2.2c-.2-.3 0-.5.1-.6l.5-.6.3-.5a.6.6 0 0 0 0-.5c0-.2-.7-1.7-1-2.3-.2-.6-.5-.5-.7-.5h-.6a1.1 1.1 0 0 0-.8.4 3.4 3.4 0 0 0-1.1 2.5 5.9 5.9 0 0 0 1.2 3.1 13.4 13.4 0 0 0 5.2 4.6c1.9.8 2.7.9 3.6.7a3.1 3.1 0 0 0 2-1.4 2.5 2.5 0 0 0 .2-1.4c-.1-.1-.3-.2-.6-.3Z"/></svg></a>
 
 <div class="veil" id="optVeil" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="optTitle" id="optSheet"></div></div>
 <div class="veil" id="cartVeil" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cartTitle" id="cartSheet">
@@ -334,7 +343,7 @@ footer{color:var(--mute);font-size:12.5px;padding:26px 0 10px}
     <p class="note" id="locmsg" aria-live="polite"></p>
     <p class="err" id="eaddr" hidden></p>
   </div>
-  <p class="note" id="pickNote" hidden>Collect your order at the shop in One Town, Vijayawada. The Directions button at the top opens the route.</p>
+  <p class="note" id="pickNote" hidden>Collect your order at our main store in One Town, Vijayawada.</p>
   <label for="cnote">Notes (other items, brand, delivery time)</label>
   <textarea class="in" id="cnote" rows="2"></textarea>
   <a class="send" id="send" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>Send order on WhatsApp</a>
@@ -349,19 +358,17 @@ footer{color:var(--mute);font-size:12.5px;padding:26px 0 10px}
    phone: country code + number, digits only (91 = India).
    years / experience / badgeRibbon / badgeImage: the gold laurel badge at the top
    right ("years: ''" hides it). experience is read aloud by screen readers.
-   maps: Google Maps link for the Directions button ("" hides it).
+   The proprietor is named in the About us text (section 1e).
    The shop address is no longer shown at the top.
    ================================================================ */
 const SHOP = {
   name: "Rama Sai Traders",
-  owner: "Murali Krishna Murthy Chalavadi",
   phone: "919440582082",
   phoneShown: "+91 94405-82082",
   years: "42",
   experience: "42+ years of experience",
   badgeRibbon: "SERVING HEALTH",
   badgeImage: "images/badge-42-years.webp",  // gold badge picture from the Gemini design (it says 42 YEARS, SERVING HEALTH); "" uses the drawn badge with years and badgeRibbon above
-  maps: "https://maps.app.goo.gl/iFqMmHzisa8t2rjc8",
   logo: "images/logo.webp",  // shop logo picture ("" uses the built-in placeholder mark)
   logoHasName: true           // true when the logo picture already shows the shop name
 };
@@ -416,10 +423,7 @@ const PROMOS = [
    reviewButton: true shows a "Share your review on WhatsApp" button.
    ================================================================ */
 const ABOUT = [
-  "We are in the heart of One Town, the market hub of Vijayawada, with access to a wide variety of products.",
-  "After years of serving customers at our shop, we are now taking orders online. We launched our own website so that you don't have to pay the high fees of Swiggy, Zomato and other quick-commerce apps.",
-  "We stand for transparency in product quality, price and trust, and we deliver at more economical prices than online apps.",
-  "Order with us, and do leave a review of our service."
+  "Rama Sai Traders is run by our proprietor, Radhika Chalavadi. For 42 years we have supplied dry fruits, nuts, whole spices and masalas to families. Our promise is simple: the finest quality at the best price. You won't find this quality at this price anywhere else in the market. Our main store is at One Town Centre, Vijayawada."
 ];
 const ABOUT_REVIEW_BUTTON = true;
 
@@ -831,7 +835,6 @@ const ICO = {
   map: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m15 5-6-2-6 2v16l6-2 6 2 6-2V3l-6 2Zm0 14-6-2V5l6 2v12Z"/></svg>'
 };
 $("shopName").textContent = SHOP.name;
-$("owner").textContent = SHOP.owner;
 const LAUREL = '<svg class="laurel" viewBox="0 0 120 112" role="img" aria-label="EXP"><g fill="none" stroke="var(--gold)" stroke-width="1.6" stroke-linecap="round"><path d="M47.3 89L37.4 84.2L29.1 76.9L23 67.7L19.6 57.1L19.2 46.1L21.7 35.3L27 25.6L34.8 17.7"/><path d="M72.7 89L82.6 84.2L90.9 76.9L97 67.7L100.4 57.1L100.8 46.1L98.3 35.3L93 25.6L85.2 17.7"/></g><g fill="var(--gold)"><path d="M37.4 84.2Q32.3 80.7 26.8 85Q32.9 88.4 37.4 84.2ZM37.4 84.2Q38.5 79 33.3 76Q32.5 82 37.4 84.2ZM29.1 76.9Q25.3 72.4 19 74.9Q23.8 79.7 29.1 76.9ZM29.1 76.9Q31.5 72.4 27.4 68.2Q25.1 73.6 29.1 76.9ZM23 67.7Q20.6 62.5 14.2 63.3Q17.5 68.9 23 67.7ZM23 67.7Q26.4 64.1 23.7 59.2Q20.2 63.6 23 67.7ZM19.6 57.1Q18.7 51.8 12.6 50.8Q14.2 56.8 19.6 57.1ZM19.6 57.1Q23.7 54.7 22.4 49.4Q18.1 52.6 19.6 57.1ZM19.2 46.1Q19.8 40.9 14.3 38.5Q14.3 44.4 19.2 46.1ZM19.2 46.1Q23.6 44.8 23.8 39.7Q18.9 41.5 19.2 46.1ZM21.7 35.3Q23.6 30.7 19.2 27Q17.6 32.5 21.7 35.3ZM21.7 35.3Q26.1 35.3 27.6 30.6Q22.6 31.1 21.7 35.3ZM27 25.6Q29.9 21.8 26.8 17.4Q24 22 27 25.6ZM27 25.6Q31 26.7 33.6 22.7Q29 22 27 25.6ZM34.8 17.7Q38.3 14.9 36.7 10.1Q32.9 13.6 34.8 17.7ZM34.8 17.7Q38.2 19.7 41.6 16.7Q37.5 14.8 34.8 17.7Z"/><path d="M82.6 84.2Q87.1 88.4 93.2 85Q87.7 80.7 82.6 84.2ZM82.6 84.2Q87.5 82 86.7 76Q81.5 79 82.6 84.2ZM90.9 76.9Q96.2 79.7 101 74.9Q94.7 72.4 90.9 76.9ZM90.9 76.9Q94.9 73.6 92.6 68.2Q88.5 72.4 90.9 76.9ZM97 67.7Q102.5 68.9 105.8 63.3Q99.4 62.5 97 67.7ZM97 67.7Q99.8 63.6 96.3 59.2Q93.6 64.1 97 67.7ZM100.4 57.1Q105.8 56.8 107.4 50.8Q101.3 51.8 100.4 57.1ZM100.4 57.1Q101.9 52.6 97.6 49.4Q96.3 54.7 100.4 57.1ZM100.8 46.1Q105.7 44.4 105.7 38.5Q100.2 40.9 100.8 46.1ZM100.8 46.1Q101.1 41.5 96.2 39.7Q96.4 44.8 100.8 46.1ZM98.3 35.3Q102.4 32.5 100.8 27Q96.4 30.7 98.3 35.3ZM98.3 35.3Q97.4 31.1 92.4 30.6Q93.9 35.3 98.3 35.3ZM93 25.6Q96 22 93.2 17.4Q90.1 21.8 93 25.6ZM93 25.6Q91 22 86.4 22.7Q89 26.7 93 25.6ZM85.2 17.7Q87.1 13.6 83.3 10.1Q81.7 14.9 85.2 17.7ZM85.2 17.7Q82.5 14.8 78.4 16.7Q81.8 19.7 85.2 17.7Z"/><path d="M60 1.4L61.2 4.4L64.4 4.6L61.9 6.6L62.7 9.7L60 8L57.3 9.7L58.1 6.6L55.6 4.6L58.8 4.4ZM48 6.1L48.9 8.3L51.2 8.4L49.4 10L50 12.3L48 11L46 12.3L46.6 10L44.8 8.4L47.1 8.3ZM72 6.1L72.9 8.3L75.2 8.4L73.4 10L74 12.3L72 11L70 12.3L70.6 10L68.8 8.4L71.1 8.3Z"/></g><text x="60" y="60" text-anchor="middle" class="ly">YRS</text><text x="60" y="73" text-anchor="middle" class="lw">YEARS</text><path d="M14 82H106L100 90L106 98H14L20 90Z" fill="var(--gold)"/><path d="M14 98L22 104V98Z M106 98L98 104V98Z" fill="var(--golddk)"/><text x="60" y="93.4" text-anchor="middle" class="lr">RIBBON</text></svg>';
 if (SHOP.years && SHOP.badgeImage) { $("badge").hidden = false; $("badge").classList.add("pic"); $("badge").innerHTML = '<img src="' + esc(SHOP.badgeImage) + '" alt="' + esc(SHOP.experience || SHOP.years + " years") + '" width="226" height="220">'; }
 else if (SHOP.years) { $("badge").hidden = false; $("badge").innerHTML = LAUREL.replace("EXP", esc(SHOP.experience || SHOP.years + " years")).replace("YRS", esc(SHOP.years)).replace("RIBBON", esc(SHOP.badgeRibbon || "")); }
@@ -841,10 +844,6 @@ const wideLogo = !!(SHOP.logo && SHOP.logoHasName);
 const setWide = on => { $("logo").classList.toggle("wide", on); $("shopName").classList.toggle("sr", on); };
 setWide(wideLogo);
 const logoImg = $("logo").querySelector("img"); if (logoImg) logoImg.addEventListener("error", () => { setWide(false); $("logo").innerHTML = MARK; });
-$("contact").innerHTML =
-  '<a class="chip" href="tel:+' + esc(SHOP.phone) + '" aria-label="Call ' + esc(SHOP.phoneShown) + '">' + ICO.call + 'Call</a>' +
-  '<a class="chip wa" href="https://wa.me/' + esc(SHOP.phone) + '">' + ICO.wa + 'WhatsApp</a>' +
-  (SHOP.maps ? '<a class="chip" href="' + esc(SHOP.maps) + '">' + ICO.map + 'Directions</a>' : '');
 
 /* offers: free-delivery rule and any running promo */
 const today = (() => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); })();
@@ -876,6 +875,13 @@ if (ABOUT.length) {
   $("aboutBody").innerHTML = ABOUT.map(t => '<p>' + esc(t) + '</p>').join("") +
     (ABOUT_REVIEW_BUTTON ? '<a class="areview" href="https://wa.me/' + esc(SHOP.phone) + '?text=' + encodeURIComponent("Review for " + SHOP.name + ": ") + '">' + ICO.wa + 'Share your review on WhatsApp</a>' : '');
 }
+
+/* contact us */
+$("contactBody").innerHTML = '<p>Call us to ask about products, prices or your order.</p>' +
+  '<a class="acall" href="tel:+' + esc(SHOP.phone) + '" aria-label="Call ' + esc(SHOP.phoneShown) + '">' + ICO.call + esc(SHOP.phoneShown) + '</a>';
+
+/* floating WhatsApp button */
+$("waFab").href = "https://wa.me/" + SHOP.phone;
 
 /* tabs */
 let tab = "all";
