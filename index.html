@@ -234,14 +234,16 @@ footer{color:var(--mute);font-size:12.5px;padding:26px 0 10px}
   .chip{height:42px;padding:0 18px;font-size:14.5px}
   .badge{width:132px;margin:-6px 0 -8px}
   .badge.pic{width:136px;margin:-2px 0 -6px}
-  .art-t{width:150px;right:176px;top:32px}
-  .art-s{width:64px;top:auto;bottom:24px;right:auto;left:calc(50% + 300px)}
-  .art-b{width:200px;right:150px}
+  /* gold art sits in the open space between the shop name and the badge, as in the Gemini design */
+  .art-t{width:140px;top:38px;right:calc(max(0px,50% - 620px) + 310px)}
+  .art-s{display:none}
+  .art-b{width:190px;right:calc(max(0px,50% - 620px) + 146px)}
   .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));overflow:visible}
   .tcard{flex:none}
 }
-@media(min-width:1200px){.hd{grid-template-areas:"brand chips badge"}.chips{margin-top:0;justify-content:center}}
+@media(min-width:1200px){.art-s{display:block;width:56px;top:auto;bottom:20px;right:calc(max(0px,50% - 620px) + 470px)}}
 @media(min-width:1200px){.top .wrap{display:flex;align-items:center;gap:16px}.search{flex:0 0 270px}.tabs{flex:1}}
+@media(min-width:1500px){.art-t{right:calc(50% - 680px + 310px)}.art-s{right:calc(50% - 680px + 470px)}.art-b{right:calc(50% - 680px + 146px)}}
 @media(min-width:1500px){.wrap{max-width:1360px}.grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}}
 @media(prefers-reduced-motion:no-preference){.sheet{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}}
 </style>
