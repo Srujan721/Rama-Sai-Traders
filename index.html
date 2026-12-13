@@ -809,7 +809,7 @@ const setWide = on => { $("logo").classList.toggle("wide", on); $("shopName").cl
 setWide(wideLogo);
 const logoImg = $("logo").querySelector("img"); if (logoImg) logoImg.addEventListener("error", () => { setWide(false); $("logo").innerHTML = MARK; });
 $("contact").innerHTML =
-  '<a class="chip" href="tel:+' + esc(SHOP.phone) + '">' + ICO.call + esc(SHOP.phoneShown) + '</a>' +
+  '<a class="chip" href="tel:+' + esc(SHOP.phone) + '" aria-label="Call ' + esc(SHOP.phoneShown) + '">' + ICO.call + 'Call</a>' +
   '<a class="chip wa" href="https://wa.me/' + esc(SHOP.phone) + '">' + ICO.wa + 'WhatsApp</a>' +
   (SHOP.maps ? '<a class="chip" href="' + esc(SHOP.maps) + '">' + ICO.map + 'Directions</a>' : '');
 
@@ -919,67 +919,41 @@ function drawOpt() {
 function openOpt(i) { openP = i; drawOpt(); show("optVeil"); }
 
 /* cart sheet */
-/* WhatsApp order text: one monospace block per category so the
-   pack, quantity and price columns line up on a phone screen.
-   W = characters per line (about 28 fit a phone chat bubble). */
-const W = 28;
-const pad = (t, n) => (t + " ".repeat(n)).slice(0, Math.max(n, t.length));
-const padL = (t, n) => (" ".repeat(n) + t).slice(-Math.max(n, t.length));
-function wrapTo(text, width, indent) {
-  const out = []; let cur = "";
-  for (const w of String(text).split(/\s+/)) {
-    if (!w) continue;
-    if (cur && (cur + " " + w).length > width) { out.push(cur); cur = w; }
-    else cur = cur ? cur + " " + w : w;
-  }
-  if (cur) out.push(cur);
-  return out.map((l, i) => i ? " ".repeat(indent) + l : l);
-}
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const dateIN = (d = new Date()) => d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear();
 const plain = t => String(t).replace(/[*_~`]/g, "").replace(/\s+/g, " ").trim();   // keep WhatsApp formatting marks out of customer text
 function buildText() {
+  /* Plain short lines, no padded columns: a Google Maps preview makes the
+     WhatsApp bubble narrow, so every line must read well when it wraps.
+     Item: name on one line, then "500 g x 1 = ₹570". Address and map
+     link go last, after the bill and notes. */
   const keys = Object.keys(cart); if (!keys.length) return "";
   const s = summary(), f = form();
   const L = ["*New order from " + (plain(f.name) || "customer") + " on " + dateIN() + "*"];
   if (f.phoneShown) L.push("Phone: " + f.phoneShown);
-  if (f.pickup) L.push("Order type: Pickup from shop");
-  else {
-    L.push("Order type: Home delivery");
-    if (f.addr) L.push("Address: " + f.addr.replace(/\s*\n\s*/g, ", "));
-    if (f.map) L.push("Location: " + f.map);
-  }
+  L.push("Order type: " + (f.pickup ? "Pickup from shop" : "Home delivery"));
   let n = 0;
-  const digits = String(keys.length).length;
-  const ind = digits + 2;                       // "1. " or "12. "
   for (const c of CATS) {
     const ks = keys.filter(k => OPT[k].p.cat === c.id); if (!ks.length) continue;
-    const B = [];
-    for (const k of ks) {
+    L.push("", "*" + c.name + "*");
+    ks.forEach((k, i) => {
       const { p, o } = OPT[k], q = cart[k];
-      const what = p.name + (p.types.length > 1 ? ", " + o.type : "");
-      const no = pad(++n + ".", ind);           // no leading space: WhatsApp needs ``` right before text
-      wrapTo(what, W - ind, ind).forEach((l, i) => B.push((i ? "" : no) + l));
-      const price = o.price ? inr(o.price * q) : "On request";
-      const left = " ".repeat(ind) + pad(o.pack, 7) + " x " + q;
-      B.push(left + padL(price, Math.max(W - left.length, price.length + 1)));
-      B.push("");                               // blank line between items
-    }
-    B.pop();
-    L.push("", "*" + c.name + "*", "```" + B.join("\n") + "```");
+      if (i) L.push("");                        // blank line between items
+      L.push(++n + ". " + p.name + (p.types.length > 1 ? ", " + o.type : ""));
+      L.push(o.pack + " x " + q + " = " + (o.price ? inr(o.price * q) : "On request"));
+    });
   }
   const b = bill();
-  const R = [];
-  const row = (label, text) => {
-    if (label.length + 2 + text.length <= W) R.push(label + padL(text, W - label.length));
-    else { R.push(label); wrapTo(text, W - 2, 2).forEach(l => R.push(l.startsWith(" ") ? l : "  " + l)); }
-  };
-  const short = t => t.replace("Pickup from shop, no charge", "Pickup, no charge").replace(/^Price on request$/, "On request");
-  row("Items", String(s.items));
-  for (const r of b.rows) row(r.wlabel || r.label, short(r.wtext || r.text));
-  L.push("", "*Bill details*", "```" + R.join("\n") + "```");
-  L.push("*" + b.totalLabel + ": " + b.totalText + "*");
+  const short = t => t.replace("Pickup from shop, no charge", "Pickup, no charge").replace(/^Price on request$/, "On request").replace(/^− /, "-");
+  L.push("", "*Bill details*", "Items = " + s.items);
+  for (const r of b.rows) L.push((r.wlabel || r.label) + " = " + short(r.wtext || r.text));
+  L.push("*" + b.totalLabel + " = " + b.totalText + "*");
   if (f.note) L.push("", "Notes: " + f.note);
+  if (!f.pickup && (f.addr || f.map)) {
+    L.push("", "*Delivery address*");
+    if (f.addr) L.push(f.addr.replace(/\s*\n\s*/g, ", "));
+    if (f.map) L.push("Location: " + f.map);
+  }
   return L.join("\n");
 }
 function drawCart() {
