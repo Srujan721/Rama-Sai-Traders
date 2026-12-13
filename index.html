@@ -159,6 +159,25 @@ label{display:block;font-size:13.5px;font-weight:700;margin:14px 0 4px}
 .row2 button{flex:1;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:600}
 .row2 .danger{color:var(--red)}
 .msg{font-size:13px;color:var(--mute);min-height:1.2em;margin:8px 0 0}
+.req{color:var(--red);font-weight:800}
+.err{color:var(--red);font-size:13px;font-weight:600;margin:5px 0 0}
+.err[hidden]{display:none}
+.in.bad{border-color:var(--red);background:#fff6f5}
+.mode{border:0;padding:0;margin:16px 0 0;min-width:0}
+.mode legend{font-size:13.5px;font-weight:700;padding:0;margin:0 0 6px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg label{margin:0;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:6px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:14.5px;font-weight:700;cursor:pointer;text-align:center}
+.seg input{accent-color:var(--go);width:18px;height:18px;margin:0;flex:none}
+.seg label:has(input:checked){border-color:var(--go);background:var(--brandsoft);color:var(--deep)}
+.seg label:has(input:focus-visible){outline:2px solid var(--go);outline-offset:2px}
+.locrow{display:flex;gap:8px;margin-top:4px}
+.locrow .in{flex:1;min-width:0}
+.locrow button{flex:none;min-height:44px;padding:0 12px;border-radius:10px;border:1.5px solid var(--go);background:#fff;color:var(--go);font-weight:800;font-size:13.5px}
+.about[hidden]{display:none}
+.acard{background:var(--card);border:1px solid var(--cardline);border-radius:16px;padding:6px 18px 16px;box-shadow:var(--shadow);font-size:15px;line-height:1.6}
+.acard p{margin:12px 0 0}
+.acard .areview{display:inline-flex;align-items:center;gap:8px;margin-top:14px;min-height:44px;padding:0 16px;border-radius:10px;background:var(--go);color:#fff;font-weight:800;text-decoration:none}
+.acard .areview svg{width:20px;height:20px}
 footer{color:var(--mute);font-size:12.5px;padding:26px 0 10px}
 .tst[hidden]{display:none}
 .tgrid{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;padding:2px 2px 10px}
@@ -240,6 +259,8 @@ footer{color:var(--mute);font-size:12.5px;padding:26px 0 10px}
 
 <section class="wrap tst" id="tst" aria-labelledby="tstTitle" hidden><h2 id="tstTitle">What our customers say</h2><div class="tgrid" id="tgrid"></div></section>
 
+<section class="wrap about" id="about" aria-labelledby="aboutTitle" hidden><h2 id="aboutTitle">About us</h2><div class="acard" id="aboutBody"></div></section>
+
 <div class="wrap"><footer>Packaging may vary depending on stock availability and the time of ordering. Product quality remains the same. Prices and stock are confirmed by the shop on WhatsApp before delivery. Pictures are for illustration purposes only.</footer></div>
 
 <div class="bar" id="bar" hidden>
@@ -264,10 +285,28 @@ footer{color:var(--mute);font-size:12.5px;padding:26px 0 10px}
   <p class="nudge" id="nudge" hidden></p>
   <p class="note" id="totalNote"></p>
   <p class="note">Packaging may vary depending on stock availability and the time of ordering. Product quality remains the same.</p>
-  <label for="cname">Your name</label>
-  <input class="in" id="cname" autocomplete="name">
-  <label for="caddr">Delivery address (leave empty for shop pickup)</label>
-  <textarea class="in" id="caddr" rows="2" autocomplete="street-address"></textarea>
+  <label for="cname">Your name <span class="req" aria-hidden="true">*</span></label>
+  <input class="in" id="cname" autocomplete="name" required aria-required="true" aria-describedby="ename">
+  <p class="err" id="ename" hidden></p>
+  <label for="cphone">Phone number <span class="req" aria-hidden="true">*</span></label>
+  <input class="in" id="cphone" type="tel" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile number" required aria-required="true" aria-describedby="ephone">
+  <p class="err" id="ephone" hidden></p>
+  <fieldset class="mode">
+    <legend>How would you like to get your order? <span class="req" aria-hidden="true">*</span></legend>
+    <div class="seg">
+      <label><input type="radio" name="mode" value="delivery" checked>Home delivery</label>
+      <label><input type="radio" name="mode" value="pickup">Pickup from shop</label>
+    </div>
+  </fieldset>
+  <div id="delBox">
+    <label for="caddr">Delivery address</label>
+    <textarea class="in" id="caddr" rows="2" autocomplete="street-address" aria-describedby="eaddr"></textarea>
+    <label for="cmap">Google Maps location link</label>
+    <div class="locrow"><input class="in" id="cmap" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Paste a Google Maps link" aria-describedby="eaddr"><button type="button" id="cloc">Use my location</button></div>
+    <p class="note" id="locmsg" aria-live="polite">Give the address, or your Google Maps location. One of the two is needed.</p>
+    <p class="err" id="eaddr" hidden></p>
+  </div>
+  <p class="note" id="pickNote" hidden>Collect your order at the shop in One Town, Vijayawada. The Directions button at the top opens the route.</p>
   <label for="cnote">Notes (other items, brand, delivery time)</label>
   <textarea class="in" id="cnote" rows="2"></textarea>
   <a class="send" id="send" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>Send order on WhatsApp</a>
@@ -332,10 +371,25 @@ const TESTIMONIALS = [
    from / until: "YYYY-MM-DD", both days included. "" = no limit.
    ================================================================ */
 const PROMOS = [
+  { code: "LAUNCH10", label: "Launching offer: 10% off", type: "percent", value: 10, maxOff: 0, minCart: 0, from: "", until: "" },
   // { code: "INTRO10", label: "Intro offer: 10% off", type: "percent", value: 10, maxOff: 100, minCart: 0, from: "2027-01-01", until: "2027-01-31" },
   // { code: "FLAT50", label: "₹50 off on orders above ₹500", type: "flat", value: 50, minCart: 500, from: "", until: "" },
   // { code: "FREEDEL", label: "Free delivery on any order", type: "freedelivery", minCart: 0, from: "", until: "" },
 ];
+
+/* ================================================================
+   1e. ABOUT US
+   One paragraph per line, shown in the "About us" section near the
+   end of the page. An empty list hides the section.
+   reviewButton: true shows a "Share your review on WhatsApp" button.
+   ================================================================ */
+const ABOUT = [
+  "We are in the heart of One Town, the market hub of Vijayawada, with access to a wide variety of products.",
+  "After years of serving customers at our shop, we are now taking orders online. We launched our own website so that you don't have to pay the high fees of Swiggy, Zomato and other quick-commerce apps.",
+  "We stand for transparency in product quality, price and trust, and we deliver at more economical prices than online apps.",
+  "Order with us, and do leave a review of our service."
+];
+const ABOUT_REVIEW_BUTTON = true;
 
 /* ================================================================
    2. CATEGORIES (tabs across the top), in display order.
@@ -764,7 +818,7 @@ const today = (() => { const d = new Date(); return d.getFullYear() + "-" + Stri
 const livePromos = PROMOS.filter(x => x && x.code && (!x.from || today >= x.from) && (!x.until || today <= x.until));
 const findPromo = code => livePromos.find(x => x.code.toUpperCase() === String(code).trim().toUpperCase());
 const TRUCK = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M3 6h11v9H3zM14 9h4l3 3v3h-7zM6.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm11 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg>';
-const promoText = livePromos.length ? " · " + livePromos.map(x => x.label || x.code).join(" · ") : "";
+const promoText = livePromos.length ? " · " + livePromos.map(x => (x.label || x.code) + " with code " + x.code).join(" · ") : "";
 $("offer").innerHTML = TRUCK + esc("Free delivery above " + inr(DELIVERY.freeAbove) + promoText);
 $("strip").innerHTML = TRUCK + esc("Free delivery on orders above " + inr(DELIVERY.freeAbove) + promoText);
 
@@ -779,6 +833,13 @@ if (reviews.length) {
       '<blockquote>' + esc(t.text) + '</blockquote><figcaption><span class="tph">' + (t.photo ? '<img src="' + esc(t.photo) + '" alt="" loading="lazy" onerror="this.parentNode.textContent=this.parentNode.dataset.i" >' : esc(initials(t.name))) + '</span><span><b>' + esc(t.name) + '</b>' + (t.place ? '<small>' + esc(t.place) + '</small>' : '') + '</span></figcaption></figure>';
   }).join("");
   document.querySelectorAll(".tph").forEach((el, i) => el.dataset.i = initials(reviews[i].name));
+}
+
+/* about us */
+if (ABOUT.length) {
+  $("about").hidden = false;
+  $("aboutBody").innerHTML = ABOUT.map(t => '<p>' + esc(t) + '</p>').join("") +
+    (ABOUT_REVIEW_BUTTON ? '<a class="areview" href="https://wa.me/' + esc(SHOP.phone) + '?text=' + encodeURIComponent("Review for " + SHOP.name + ": ") + '">' + ICO.wa + 'Share your review on WhatsApp</a>' : '');
 }
 
 /* tabs */
@@ -874,13 +935,20 @@ function wrapTo(text, width, indent) {
   if (cur) out.push(cur);
   return out.map((l, i) => i ? " ".repeat(indent) + l : l);
 }
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const dateIN = (d = new Date()) => d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear();
+const plain = t => String(t).replace(/[*_~`]/g, "").replace(/\s+/g, " ").trim();   // keep WhatsApp formatting marks out of customer text
 function buildText() {
   const keys = Object.keys(cart); if (!keys.length) return "";
-  const s = summary();
-  const L = ["*New order for " + SHOP.name + "*"];
-  const name = $("cname").value.trim(), addr = $("caddr").value.trim(), note = $("cnote").value.trim();
-  if (name) L.push("Name: " + name);
-  L.push(addr ? "Delivery address: " + addr : "Pickup from shop");
+  const s = summary(), f = form();
+  const L = ["*New order from " + (plain(f.name) || "customer") + " on " + dateIN() + "*"];
+  if (f.phoneShown) L.push("Phone: " + f.phoneShown);
+  if (f.pickup) L.push("Order type: Pickup from shop");
+  else {
+    L.push("Order type: Home delivery");
+    if (f.addr) L.push("Address: " + f.addr.replace(/\s*\n\s*/g, ", "));
+    if (f.map) L.push("Location: " + f.map);
+  }
   let n = 0;
   const digits = String(keys.length).length;
   const ind = digits + 2;                       // "1. " or "12. "
@@ -895,7 +963,9 @@ function buildText() {
       const price = o.price ? inr(o.price * q) : "On request";
       const left = " ".repeat(ind) + pad(o.pack, 7) + " x " + q;
       B.push(left + padL(price, Math.max(W - left.length, price.length + 1)));
+      B.push("");                               // blank line between items
     }
+    B.pop();
     L.push("", "*" + c.name + "*", "```" + B.join("\n") + "```");
   }
   const b = bill();
@@ -906,10 +976,10 @@ function buildText() {
   };
   const short = t => t.replace("Pickup from shop, no charge", "Pickup, no charge").replace(/^Price on request$/, "On request");
   row("Items", String(s.items));
-  for (const r of b.rows) row(r.label, short(r.text));
+  for (const r of b.rows) row(r.wlabel || r.label, short(r.wtext || r.text));
   L.push("", "*Bill details*", "```" + R.join("\n") + "```");
   L.push("*" + b.totalLabel + ": " + b.totalText + "*");
-  if (note) L.push("", "Notes: " + note);
+  if (f.note) L.push("", "Notes: " + f.note);
   return L.join("\n");
 }
 function drawCart() {
@@ -935,20 +1005,22 @@ function drawBill() {
 /* bill: items total, promo, delivery and amount to pay */
 let promo = null;   // the applied promo, if any
 function bill() {
-  const s = summary(), known = !s.onReq, pickup = !$("caddr").value.trim();
+  const s = summary(), known = !s.onReq, pickup = mode() === "pickup";
   const rows = [];
   rows.push({ label: "Items total", text: known ? inr(s.total) : (s.total ? inr(s.total) + " + " + s.onReq + " on request" : "Price on request") });
   let disc = 0, freeDel = false, nudge = "", nudgeOk = false;
   if (promo) {
     const short = known && promo.minCart && s.total < promo.minCart;
-    if (short) rows.push({ label: "Promo " + promo.code, text: "add " + inr(promo.minCart - s.total) + " more to use" });
-    else if (promo.type === "freedelivery") { freeDel = true; rows.push({ label: "Promo " + promo.code, text: "free delivery", off: true }); }
-    else if (!known) rows.push({ label: "Promo " + promo.code, text: "shop will apply", off: true });
+    const pl = (promo.label ? promo.label.split(":")[0] + " (" + promo.code + ")" : "Promo " + promo.code);
+    const wl = promo.code + (promo.type === "percent" ? " " + promo.value + "% off" : "");
+    if (short) rows.push({ label: pl, wlabel: wl, text: "add " + inr(promo.minCart - s.total) + " more to use" });
+    else if (promo.type === "freedelivery") { freeDel = true; rows.push({ label: pl, wlabel: wl, text: "free delivery", off: true }); }
+    else if (!known) rows.push({ label: pl, wlabel: wl, text: promo.type === "percent" ? promo.value + "% off when the shop confirms prices" : "shop will apply when it confirms prices", wtext: "applies on confirmed prices", off: true });
     else {
       disc = promo.type === "percent" ? Math.round(s.total * (Number(promo.value) || 0) / 100) : (Number(promo.value) || 0);
       if (promo.type === "percent" && promo.maxOff) disc = Math.min(disc, promo.maxOff);
       disc = Math.min(disc, s.total);
-      rows.push({ label: "Promo " + promo.code, text: "− " + inr(disc), off: true });
+      rows.push({ label: pl, wlabel: wl, text: "− " + inr(disc), off: true });
     }
   }
   let payLater = false;
@@ -962,6 +1034,57 @@ function bill() {
     else nudge = "Add items worth " + inr(DELIVERY.freeAbove + 1 - s.total) + " more for free delivery.";
   }
   return { rows, nudge, nudgeOk, totalLabel: payLater ? "To pay (without delivery charges)" : "To pay", totalText: known ? inr(s.total - disc) : "Shop will confirm" };
+}
+/* customer details and checks */
+const mode = () => (document.querySelector('input[name="mode"]:checked') || {}).value || "delivery";
+function cleanPhone(v) {
+  let d = String(v).replace(/[^\d+]/g, "");
+  if (d.startsWith("+")) d = d.slice(1); else if (d.length === 11 && d.startsWith("0")) d = d.slice(1);
+  d = d.replace(/\D/g, "");
+  if (d.length === 12 && d.startsWith("91")) d = d.slice(2);
+  return /^[6-9]\d{9}$/.test(d) ? d : "";
+}
+const isMapLink = v => /^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+)/i.test(v.trim());
+function form() {
+  const ph = cleanPhone($("cphone").value);
+  return {
+    name: $("cname").value.trim(), phoneRaw: $("cphone").value.trim(), phone: ph,
+    phoneShown: ph ? "+91 " + ph.slice(0, 5) + " " + ph.slice(5) : $("cphone").value.trim(),
+    pickup: mode() === "pickup", addr: $("caddr").value.trim(), map: $("cmap").value.trim(), note: $("cnote").value.trim()
+  };
+}
+let tried = false;   // show errors only after the first Send / Copy attempt
+function setErr(id, field, text) {
+  $(id).textContent = text || ""; $(id).hidden = !text;
+  for (const f of [].concat(field)) { $(f).classList.toggle("bad", !!text); $(f).setAttribute("aria-invalid", text ? "true" : "false"); }
+}
+function check(show) {
+  const f = form(), errs = [];
+  const eName = f.name ? "" : "Please enter your name.";
+  const ePhone = !f.phoneRaw ? "Please enter your phone number." : (f.phone ? "" : "Enter a 10-digit mobile number, for example 98765 43210.");
+  let eAddr = "";
+  if (!f.pickup) {
+    if (f.map && !isMapLink(f.map)) eAddr = "This does not look like a Google Maps link. Paste the link from Google Maps, or tap Use my location.";
+    else if (!f.addr && !f.map) eAddr = "For home delivery, enter your address or share your Google Maps location.";
+  }
+  if (show) {
+    setErr("ename", "cname", eName); setErr("ephone", "cphone", ePhone); setErr("eaddr", ["caddr", "cmap"], eAddr);
+  }
+  if (eName) errs.push("cname"); if (ePhone) errs.push("cphone"); if (eAddr) errs.push(f.map && !f.addr ? "cmap" : "caddr");
+  return errs;
+}
+function guard(e) {
+  if (!buildText()) { if (e) e.preventDefault(); return false; }
+  tried = true;
+  const errs = check(true);
+  if (errs.length) {
+    if (e) e.preventDefault();
+    $("msg").textContent = "Please fill in the details marked in red first.";
+    $(errs[0]).focus(); $(errs[0]).scrollIntoView({ block: "center", behavior: "smooth" });
+    return false;
+  }
+  $("msg").textContent = "";
+  return true;
 }
 function refreshSend() {
   const t = buildText();
@@ -995,8 +1118,27 @@ document.addEventListener("click", e => {
 document.addEventListener("keydown", e => { if (e.key === "Escape") { if (!$("optVeil").hidden) hide("optVeil"); else if (!$("cartVeil").hidden) hide("cartVeil"); } });
 $("q").addEventListener("input", drawGrid);
 $("openCart").addEventListener("click", () => { drawCart(); show("cartVeil"); });
-for (const id of ["cname", "cnote"]) $(id).addEventListener("input", refreshSend);
-$("caddr").addEventListener("input", drawBill);
+for (const id of ["cname", "cphone", "caddr", "cmap", "cnote"]) $(id).addEventListener("input", () => { if (tried) check(true); refreshSend(); });
+function setMode() {
+  const pick = mode() === "pickup";
+  $("delBox").hidden = pick; $("pickNote").hidden = !pick;
+  if (tried) check(true);
+  drawBill();
+}
+document.querySelectorAll('input[name="mode"]').forEach(r => r.addEventListener("change", setMode));
+$("cloc").addEventListener("click", () => {
+  if (!navigator.geolocation) { $("locmsg").textContent = "This browser cannot share your location. Paste a Google Maps link instead."; return; }
+  $("cloc").disabled = true; $("locmsg").textContent = "Finding your location…";
+  navigator.geolocation.getCurrentPosition(pos => {
+    const { latitude: la, longitude: lo } = pos.coords;
+    $("cmap").value = "https://maps.google.com/?q=" + la.toFixed(6) + "," + lo.toFixed(6);
+    $("cloc").disabled = false; $("locmsg").textContent = "Location added. Please check it is where you want the delivery.";
+    if (tried) check(true); refreshSend();
+  }, err => {
+    $("cloc").disabled = false;
+    $("locmsg").textContent = err.code === 1 ? "Location permission was not given. Enter your address or paste a Google Maps link." : "Could not get your location. Enter your address or paste a Google Maps link.";
+  }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+});
 function setPmsg(t, cls) { $("pmsg").textContent = t; $("pmsg").className = "pmsg" + (cls ? " " + cls : ""); }
 $("papply").addEventListener("click", () => {
   if (promo) { promo = null; $("pcode").value = ""; $("pcode").disabled = false; $("papply").textContent = "Apply"; setPmsg(""); drawBill(); return; }
@@ -1007,9 +1149,10 @@ $("papply").addEventListener("click", () => {
   setPmsg((p.label || p.code) + " applied.", "ok"); drawBill();
 });
 $("pcode").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("papply").click(); } });
-$("send").addEventListener("click", e => { if (!buildText()) e.preventDefault(); });
+$("send").addEventListener("click", e => { guard(e); });
 $("copy").addEventListener("click", async () => {
-  const t = buildText(); if (!t) return;
+  if (!guard()) return;
+  const t = buildText();
   try { await navigator.clipboard.writeText(t); $("msg").textContent = "Order copied. Paste it in a WhatsApp chat with " + SHOP.phoneShown + "."; }
   catch (err) { $("msg").textContent = "Copy is not allowed here. Use the Send order on WhatsApp button instead."; }
 });
