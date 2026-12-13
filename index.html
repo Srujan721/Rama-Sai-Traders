@@ -890,7 +890,7 @@ function buildText() {
     for (const k of ks) {
       const { p, o } = OPT[k], q = cart[k];
       const what = p.name + (p.types.length > 1 ? ", " + o.type : "");
-      const no = padL(String(++n), digits) + ". ";
+      const no = pad(++n + ".", ind);           // no leading space: WhatsApp needs ``` right before text
       wrapTo(what, W - ind, ind).forEach((l, i) => B.push((i ? "" : no) + l));
       const price = o.price ? inr(o.price * q) : "On request";
       const left = " ".repeat(ind) + pad(o.pack, 7) + " x " + q;
