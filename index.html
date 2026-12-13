@@ -53,7 +53,7 @@ header .wrap{position:relative;z-index:1}
 .art-b{bottom:0;right:0;width:200px}
 .hd{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand badge" "chips chips" "offer offer";column-gap:10px;align-items:center}
 .brand{grid-area:brand;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
-.badge{grid-area:badge;align-self:start;width:96px;margin:-4px -2px 0 0}
+.badge{grid-area:badge;align-self:start;width:104px;margin:-4px -2px 0 0;background:var(--hd1);border-radius:50%;box-shadow:0 0 0 6px var(--hd1)}
 .laurel{display:block;width:100%;height:auto}
 .laurel .ly{font:700 30px/1 Georgia,"Times New Roman",serif;fill:var(--gold)}
 .laurel .lw{font:700 9px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:2px;fill:var(--gold)}
@@ -173,7 +173,7 @@ footer{color:var(--mute);font-size:12.5px;padding:26px 0 10px}
 .tstars{color:var(--golddk);letter-spacing:2px;font-size:14px}
 @media(hover:hover){.card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(var(--shrgb),.14)}}
 /* tablets and small laptops */
-@media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}h1{font-size:26px}.logo{width:62px;height:62px}.logo.wide{width:auto;height:auto}.logo.wide img{height:58px}.badge{width:112px}.art-t{width:300px}.art-b{width:240px}}
+@media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}h1{font-size:26px}.logo{width:62px;height:62px}.logo.wide{width:auto;height:auto}.logo.wide img{height:58px}.badge{width:116px}.art-t{width:300px}.art-b{width:240px}}
 /* computer screens: bigger cards and pictures, header kept compact */
 @media(min-width:1000px){
   body{font-size:16px}
@@ -201,12 +201,12 @@ footer{color:var(--mute);font-size:12.5px;padding:26px 0 10px}
   .chips{margin-top:16px;overflow:visible;flex-wrap:wrap}
   .chip{height:42px;padding:0 18px;font-size:14.5px}
   .badge{width:132px;margin:-6px 0 -8px}
-  .art-t{width:380px;right:90px;top:34px}
+  .art-t{width:330px;right:0;top:32px}
   .art-b{width:260px;right:0}
   .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));overflow:visible}
   .tcard{flex:none}
 }
-@media(min-width:1200px){.hd{grid-template-areas:"brand chips badge"}.chips{margin-top:0;justify-content:center}.art-t{right:120px}}
+@media(min-width:1200px){.hd{grid-template-areas:"brand chips badge"}.chips{margin-top:0;justify-content:center}}
 @media(min-width:1200px){.top .wrap{display:flex;align-items:center;gap:16px}.search{flex:0 0 270px}.tabs{flex:1}}
 @media(min-width:1500px){.wrap{max-width:1360px}.grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}}
 @media(prefers-reduced-motion:no-preference){.sheet{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}}
