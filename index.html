@@ -52,8 +52,7 @@ header .wrap{position:relative;z-index:1}
 .art-t{top:0;right:104px;width:88px}
 .art-s{top:104px;right:0;width:50px}
 .art-b{bottom:0;right:0;width:130px}
-.offer{max-width:calc(100% - 118px)}
-.hd{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand badge" "chips chips" "offer offer";column-gap:10px;align-items:center}
+.hd{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand badge" "chips chips";column-gap:10px;align-items:center}
 .brand{grid-area:brand;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .badge{grid-area:badge;align-self:start;width:104px;margin:-4px -2px 0 0;background:var(--hd1);border-radius:50%;box-shadow:0 0 0 6px var(--hd1)}
 .laurel{display:block;width:100%;height:auto}
@@ -65,7 +64,6 @@ header .wrap{position:relative;z-index:1}
 .own{display:flex;align-items:center;gap:8px}
 .seal{width:22px;height:28px;flex:none}
 .own small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
-.strip{display:none}
 .logo{flex:none;width:56px;height:56px;border-radius:24%;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 .logo svg,.logo img{width:100%;height:100%;display:block;object-fit:contain}
 .logo.wide{width:auto;height:auto;padding:7px 11px;border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.16)}
@@ -80,7 +78,15 @@ h1{font-size:23px;line-height:1.15;margin:0;letter-spacing:-.01em;text-shadow:0 
 .chip.wa{background:#fff;border-color:#fff;color:var(--go)}
 [data-theme=almond] .chip.wa{background:#1a8a46;border-color:#1a8a46;color:#fff}
 .chip.ph{border-style:dashed;color:#fff;font-weight:500;background:transparent}
-.offer{grid-area:offer;justify-self:start;display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:6px 12px;border-radius:999px;background:var(--gold);color:var(--suntx);font-size:13px;font-weight:700}
+/* scrolling offer strip just under the header */
+.ticker{margin-top:10px}
+.tick{overflow:hidden;border-radius:999px;background:var(--gold);color:var(--suntx);font-size:13.5px;font-weight:700;padding:8px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}
+.trail{display:flex;width:max-content;animation:tick 80s linear infinite}
+.tick:hover .trail{animation-play-state:paused}
+.trail span{display:inline-flex;align-items:center;gap:7px;padding-right:56px;white-space:nowrap}
+.trail svg{flex:none}
+@keyframes tick{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.trail{animation:none;width:auto;justify-content:center;flex-wrap:wrap;padding:0 14px;text-align:center}.trail span{white-space:normal;padding-right:0}.trail span+span{display:none}}
 .top{position:sticky;top:0;z-index:20;background:var(--topbg);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 0 0}
 .search{width:100%;height:44px;padding:0 14px;font-size:16px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);box-shadow:var(--shadow)}
 .search:focus{border-color:var(--go);outline:0}
@@ -147,7 +153,7 @@ body.lock .bar{visibility:hidden}
 .tot{display:flex;justify-content:space-between;align-items:baseline;margin:8px 0 0;padding-top:8px;border-top:1px dashed var(--dash);font-size:17px;font-weight:800}
 .nudge{margin:8px 0 0;padding:7px 10px;border-radius:10px;background:var(--sunsoft);color:#5a3d00;font-size:13px;font-weight:600}
 .nudge.ok{background:var(--brandsoft);color:var(--deep)}
-.note{color:var(--mute);font-size:13px;margin:6px 0 0}
+.note{color:var(--mute);font-size:13px;margin:6px 0 0}.note:empty{display:none}
 .promo{display:flex;gap:8px;margin-top:4px}
 .promo .in{flex:1;text-transform:uppercase}
 .promo button{flex:none;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--go);background:#fff;color:var(--go);font-weight:800}
@@ -218,10 +224,7 @@ footer{color:var(--mute);font-size:12.5px;padding:26px 0 10px}
   h2{font-size:21px;margin-top:26px}
   .veil{align-items:center}
   .sheet{border-radius:20px;max-height:86vh}
-  /* header on computer screens: free delivery moves to a strip at the very top */
-  .strip{display:block;position:relative;z-index:1;background:var(--gold);color:var(--suntx);font-size:13.5px;font-weight:700;text-align:center;padding:7px 14px}
-  .strip svg{width:17px;height:17px;vertical-align:-3px;margin-right:6px}
-  .offer{display:none}
+  .ticker{margin-top:12px}.tick{font-size:14px;padding:9px 0}
   header{padding:0 0 22px;border-radius:0 0 26px 26px}
   .hd{padding-top:20px}
   .hd{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"brand . badge" "chips chips badge";column-gap:28px}
@@ -235,7 +238,7 @@ footer{color:var(--mute);font-size:12.5px;padding:26px 0 10px}
   .badge{width:132px;margin:-6px 0 -8px}
   .badge.pic{width:136px;margin:-2px 0 -6px}
   /* gold art sits in the open space between the shop name and the badge, as in the Gemini design */
-  .art-t{width:140px;top:38px;right:calc(max(0px,50% - 620px) + 310px)}
+  .art-t{width:140px;top:6px;right:calc(max(0px,50% - 620px) + 310px)}
   .art-s{display:none}
   .art-b{width:190px;right:calc(max(0px,50% - 620px) + 146px)}
   .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));overflow:visible}
@@ -250,7 +253,6 @@ footer{color:var(--mute);font-size:12.5px;padding:26px 0 10px}
 </head>
 <body>
 <header>
-  <div class="strip" id="strip"></div>
   <img class="art art-t" src="images/art-top.webp" alt="" aria-hidden="true">
   <img class="art art-s" src="images/art-side.webp" alt="" aria-hidden="true">
   <img class="art art-b" src="images/art-bottom.webp" alt="" aria-hidden="true">
@@ -262,9 +264,10 @@ footer{color:var(--mute);font-size:12.5px;padding:26px 0 10px}
     </div>
     <div class="badge" id="badge" hidden></div>
     <div class="chips" id="contact"></div>
-    <div class="offer" id="offer"></div>
   </div>
 </header>
+
+<div class="wrap ticker"><div class="tick" id="tick" role="marquee" aria-label="Offers"><div class="trail" id="trail"></div></div></div>
 
 <div class="top">
   <div class="wrap">
@@ -323,7 +326,7 @@ footer{color:var(--mute);font-size:12.5px;padding:26px 0 10px}
     <textarea class="in" id="caddr" rows="2" autocomplete="street-address" aria-describedby="eaddr"></textarea>
     <label for="cmap">Google Maps location link</label>
     <div class="locrow"><input class="in" id="cmap" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Paste a Google Maps link" aria-describedby="eaddr"><button type="button" id="cloc">Use my location</button></div>
-    <p class="note" id="locmsg" aria-live="polite">Give the address, or your Google Maps location. One of the two is needed.</p>
+    <p class="note" id="locmsg" aria-live="polite"></p>
     <p class="err" id="eaddr" hidden></p>
   </div>
   <p class="note" id="pickNote" hidden>Collect your order at the shop in One Town, Vijayawada. The Directions button at the top opens the route.</p>
@@ -843,9 +846,11 @@ const today = (() => { const d = new Date(); return d.getFullYear() + "-" + Stri
 const livePromos = PROMOS.filter(x => x && x.code && (!x.from || today >= x.from) && (!x.until || today <= x.until));
 const findPromo = code => livePromos.find(x => x.code.toUpperCase() === String(code).trim().toUpperCase());
 const TRUCK = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M3 6h11v9H3zM14 9h4l3 3v3h-7zM6.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm11 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg>';
-const promoText = livePromos.length ? " · " + livePromos.map(x => (x.label || x.code) + " with code " + x.code).join(" · ") : "";
-$("offer").innerHTML = TRUCK + esc("Free delivery above " + inr(DELIVERY.freeAbove) + promoText);
-$("strip").innerHTML = TRUCK + esc("Free delivery on orders above " + inr(DELIVERY.freeAbove) + promoText);
+const shownPromos = livePromos.filter(x => x.show !== false);
+const promoText = shownPromos.length ? " · " + shownPromos.map(x => (x.label || x.code) + " with code " + x.code).join(" · ") : "";
+/* the strip text is built from DELIVERY and PROMOS; it repeats so the scroll fills wide screens and loops without a gap */
+const tickText = TRUCK + esc("Free delivery above " + inr(DELIVERY.freeAbove) + promoText);
+$("trail").innerHTML = '<span>' + tickText + '</span>' + ('<span aria-hidden="true">' + tickText + '</span>').repeat(7);
 
 /* customer reviews */
 const initials = n => String(n).trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0).toUpperCase()).join("");
