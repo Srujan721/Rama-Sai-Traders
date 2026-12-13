@@ -81,7 +81,7 @@ h1{font-size:23px;line-height:1.15;margin:0;letter-spacing:-.01em;text-shadow:0 
 /* scrolling offer strip just under the header */
 .ticker{margin-top:10px}
 .tick{overflow:hidden;border-radius:999px;background:var(--gold);color:var(--suntx);font-size:13.5px;font-weight:700;padding:8px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}
-.trail{display:flex;width:max-content;animation:tick 22s linear infinite}
+.trail{display:flex;width:max-content;animation:tick 80s linear infinite}
 .tick:hover .trail{animation-play-state:paused}
 .trail span{display:inline-flex;align-items:center;gap:7px;padding-right:56px;white-space:nowrap}
 .trail svg{flex:none}
@@ -848,9 +848,9 @@ const findPromo = code => livePromos.find(x => x.code.toUpperCase() === String(c
 const TRUCK = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M3 6h11v9H3zM14 9h4l3 3v3h-7zM6.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm11 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg>';
 const shownPromos = livePromos.filter(x => x.show !== false);
 const promoText = shownPromos.length ? " · " + shownPromos.map(x => (x.label || x.code) + " with code " + x.code).join(" · ") : "";
-/* the strip text is built from DELIVERY and PROMOS; it is written twice so the scroll loops without a gap */
-const tickText = '<span>' + TRUCK + esc("Free delivery above " + inr(DELIVERY.freeAbove) + promoText) + '</span>';
-$("trail").innerHTML = tickText + tickText.replace("<span>", '<span aria-hidden="true">');
+/* the strip text is built from DELIVERY and PROMOS; it repeats so the scroll fills wide screens and loops without a gap */
+const tickText = TRUCK + esc("Free delivery above " + inr(DELIVERY.freeAbove) + promoText);
+$("trail").innerHTML = '<span>' + tickText + '</span>' + ('<span aria-hidden="true">' + tickText + '</span>').repeat(7);
 
 /* customer reviews */
 const initials = n => String(n).trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0).toUpperCase()).join("");
