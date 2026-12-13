@@ -52,6 +52,11 @@ header .wrap{position:relative;z-index:1}
 .art-t{top:0;right:104px;width:88px}
 .art-s{top:104px;right:0;width:50px}
 .art-b{bottom:0;right:0;width:130px}
+/* phones: the three big art pieces are hidden and two slim gold sprigs are shown instead (vector, sharp at any zoom) */
+.art-m1{top:0;right:106px;width:30px;transform:scaleY(-1)}
+.art-m2{bottom:0;right:0;width:32px}
+@media(max-width:699px){.art-t,.art-s,.art-b{display:none}}
+@media(min-width:700px){.art-m1,.art-m2{display:none}}
 .hd{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand badge" "chips chips";column-gap:10px;align-items:center}
 .brand{grid-area:brand;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .badge{grid-area:badge;align-self:start;width:104px;margin:-4px -2px 0 0;background:var(--hd1);border-radius:50%;box-shadow:0 0 0 6px var(--hd1)}
@@ -80,7 +85,7 @@ h1{font-size:23px;line-height:1.15;margin:0;letter-spacing:-.01em;text-shadow:0 
 .chip.ph{border-style:dashed;color:#fff;font-weight:500;background:transparent}
 /* scrolling offer strip just under the header */
 .ticker{margin-top:10px}
-.tick{overflow:hidden;border-radius:999px;background:var(--gold);color:var(--suntx);font-size:13.5px;font-weight:700;padding:8px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}
+.tick{overflow:hidden;border-radius:999px;background:var(--gold);color:var(--suntx);font-size:13.5px;font-weight:700;padding:8px 0}
 .trail{display:flex;width:max-content;animation:tick 80s linear infinite}
 .tick:hover .trail{animation-play-state:paused}
 .trail span{display:inline-flex;align-items:center;gap:7px;padding-right:56px;white-space:nowrap}
@@ -253,9 +258,11 @@ footer{color:var(--mute);font-size:12.5px;padding:26px 0 10px}
 </head>
 <body>
 <header>
-  <img class="art art-t" src="images/art-top.webp" alt="" aria-hidden="true">
-  <img class="art art-s" src="images/art-side.webp" alt="" aria-hidden="true">
-  <img class="art art-b" src="images/art-bottom.webp" alt="" aria-hidden="true">
+  <img class="art art-t" src="images/art-top.svg" alt="" aria-hidden="true">
+  <img class="art art-s" src="images/art-side.svg" alt="" aria-hidden="true">
+  <img class="art art-b" src="images/art-bottom.svg" alt="" aria-hidden="true">
+  <img class="art art-m1" src="images/art-sprig.svg" alt="" aria-hidden="true">
+  <img class="art art-m2" src="images/art-sprig.svg" alt="" aria-hidden="true">
   <div class="wrap hd">
     <div class="brand">
       <div class="logo" id="logo" aria-hidden="true"></div>
@@ -355,7 +362,7 @@ const SHOP = {
   years: "42",
   experience: "42+ years of experience",
   badgeRibbon: "SERVING HEALTH",
-  badgeImage: "images/badge-42-years.webp",  // gold badge picture from the Gemini design (it says 42 YEARS, SERVING HEALTH); "" uses the drawn badge with years and badgeRibbon above
+  badgeImage: "images/badge-42-years.svg",  // gold badge drawn as vector after the Gemini design (it says 42 YEARS, SERVING HEALTH; badge-42-years.webp is the old picture); "" uses the drawn badge with years and badgeRibbon above
   maps: "https://maps.app.goo.gl/iFqMmHzisa8t2rjc8",
   logo: "images/logo.webp",  // shop logo picture ("" uses the built-in placeholder mark)
   logoHasName: true           // true when the logo picture already shows the shop name
