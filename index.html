@@ -236,6 +236,7 @@ label{display:block;font-size:13.5px;font-weight:700;margin:14px 0 4px}
 .about[hidden]{display:none}
 .acard{background:var(--card);border:1px solid var(--cardline);border-radius:16px;padding:6px 18px 16px;box-shadow:var(--shadow);font-size:15px;line-height:1.6}
 .acard p{margin:12px 0 0}
+.acard h3{margin:14px 0 0;font-size:17px;color:var(--deep)}
 .acard .areview{display:inline-flex;align-items:center;gap:8px;margin-top:14px;min-height:44px;padding:0 16px;border-radius:10px;background:var(--go);color:#fff;font-weight:800;text-decoration:none}
 .acard .areview svg{width:20px;height:20px}
 footer{color:var(--mute);font-size:12.5px;padding:26px 0 10px}
@@ -357,6 +358,7 @@ body.lock .wafab{visibility:hidden}
   </div>
   <div class="bill" id="bill" aria-live="polite"></div>
   <p class="nudge" id="nudge" hidden></p>
+  <p class="note" id="delNote" hidden></p>
   <p class="note" id="totalNote"></p>
   <p class="note">Packaging may vary depending on stock availability and the time of ordering. Product quality remains the same.</p>
   <label for="cname">Your name <span class="req" aria-hidden="true">*</span></label>
@@ -437,7 +439,8 @@ const SHOP = {
    from the shop (customer leaves the address empty) has no charge.
    The items total is taken before any promo discount.
    ================================================================ */
-const DELIVERY = { freeAbove: 699, payText: "To be paid by the customer at the time of receipt of products" };
+const DELIVERY = { freeAbove: 699, payText: "To be paid by the customer at the time of receipt of products",
+  note: "Delivery charges are paid separately to the delivery partner on receipt. We do not inflate prices to cover delivery." };
 
 /* ================================================================
    1f. ORDER IDs
@@ -498,11 +501,15 @@ const PROMOS = [
 /* ================================================================
    1e. ABOUT US
    One paragraph per line, shown in the "About us" section near the
-   end of the page. An empty list hides the section.
+   end of the page. An empty list hides the section. A line starting
+   with "## " is shown as a heading; text between ** and ** is bold.
    reviewButton: true shows a "Share your review on WhatsApp" button.
    ================================================================ */
 const ABOUT = [
-  "Rama Sai Traders is run by our proprietor, Radhika Chalavadi. For 42 years we have supplied dry fruits, nuts, whole spices and masalas to families. Our promise is simple: the finest quality at the best price. You won't find this quality at this price anywhere else in the market. Our main store is at One Town Centre, Vijayawada."
+  "## Three generations in dry fruits and spices.",
+  "The Chalavadi family has been in the dry fruits and spices trade since the 1970s, in a business founded by our grandfather. Murali Krishna Murthy Chalavadi joined the trade in 1984 and established Rama Sai Traders in Vijayawada in 2004. He operates the business day to day, personally selecting stock and grading every lot for quality.",
+  "**Transparent pricing.** We offer the best rates in the market for the best quality. Delivery charges are added separately, never hidden inside inflated product prices.",
+  "**Proprietor:** Radhika Chalavadi"
 ];
 const ABOUT_REVIEW_BUTTON = true;
 
@@ -952,7 +959,7 @@ if (reviews.length) {
 /* about us */
 if (ABOUT.length) {
   $("about").hidden = false;
-  $("aboutBody").innerHTML = ABOUT.map(t => '<p>' + esc(t) + '</p>').join("") +
+  $("aboutBody").innerHTML = ABOUT.map(t => t.startsWith("## ") ? '<h3>' + esc(t.slice(3)) + '</h3>' : '<p>' + esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>") + '</p>').join("") +
     (ABOUT_REVIEW_BUTTON ? '<a class="areview" href="https://wa.me/' + esc(SHOP.phone) + '?text=' + encodeURIComponent("Review for " + SHOP.name + ": ") + '">' + ICO.wa + 'Share your review on WhatsApp</a>' : '');
 }
 
@@ -1092,6 +1099,7 @@ function buildText(id) {
   L.push("", "*Bill details*", "Items = " + s.items);
   for (const r of b.rows) L.push((r.wlabel || r.label) + " = " + short(r.wtext || r.text));
   L.push("*" + b.totalLabel + " = " + b.totalText + "*");
+  if (b.delNote) L.push(DELIVERY.note);
   if (id) L.push("*Payment: " + payText(b) + "*");
   if (f.note) L.push("", "Notes: " + f.note);
   if (!f.pickup && (f.addr || f.map)) {
@@ -1116,6 +1124,7 @@ function drawBill() {
   $("bill").innerHTML = '<h4>Bill details</h4>' + b.rows.map(r => '<div class="brow' + (r.off ? ' off' : '') + '"><span>' + esc(r.label) + '</span><span' + (r.free ? ' class="free"' : '') + '>' + esc(r.text) + '</span></div>').join("") +
     '<div class="tot"><span>' + esc(b.totalLabel) + '</span><span>' + esc(b.totalText) + '</span></div>';
   $("nudge").hidden = !b.nudge; $("nudge").textContent = b.nudge || ""; $("nudge").className = "nudge" + (b.nudgeOk ? " ok" : "");
+  $("delNote").hidden = !b.delNote; $("delNote").textContent = b.delNote ? DELIVERY.note : "";
   $("totalNote").textContent = s.onReq ? s.onReq + (s.onReq === 1 ? " item has" : " items have") + " no price yet. The shop will confirm the final amount on WhatsApp." : "The shop will confirm the final amount on WhatsApp.";
   $("promoBox").hidden = !livePromos.length; drawOffers();
   drawPay(b); refreshSend();
@@ -1152,7 +1161,8 @@ function bill() {
     if (s.total > DELIVERY.freeAbove) { nudge = "You get free delivery on this order."; nudgeOk = true; }
     else nudge = "Add items worth " + inr(DELIVERY.freeAbove + 1 - s.total) + " more for free delivery.";
   }
-  return { rows, nudge, nudgeOk, payLater, amount: known ? s.total - disc : 0, totalLabel: payLater ? "To pay (without delivery charges)" : "To pay", totalText: known ? inr(s.total - disc) : "Shop will confirm" };
+  const delNote = !pickup && !freeDel && (payLater || !known);
+  return { rows, nudge, nudgeOk, payLater, delNote, amount: known ? s.total - disc : 0, totalLabel: payLater ? "To pay (without delivery charges)" : "To pay", totalText: known ? inr(s.total - disc) : "Shop will confirm" };
 }
 /* payment: UPI (pay now) or cash on delivery / at the shop */
 let payTouched = false;
@@ -1269,7 +1279,7 @@ function refreshSend() {
   if (showQr) {
     const link = upiLink(b, id);
     $("payAmt").textContent = inr(b.amount);
-    $("payFor").textContent = "Order ID " + id + (b.payLater ? ". Delivery charges are paid at the time of delivery." : "");
+    $("payFor").textContent = "Order ID " + id + (b.payLater ? ". Delivery charges are paid separately to the delivery partner on receipt." : "");
     $("payNow").href = link; $("payNow").textContent = "Pay " + inr(b.amount) + " now in a UPI app";
     $("payId").textContent = "UPI ID: " + UPI.id + " (" + UPI.name + ")";
     if ($("qr").dataset.link !== link) {
