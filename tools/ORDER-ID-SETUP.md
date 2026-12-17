@@ -7,7 +7,7 @@ Google Apps Script for the next order ID of the day, for example
 shown to the customer on the page. Every order is also saved as a row in a
 Google Sheet.
 
-Until the script is set up, or if Google does not answer within 4 seconds,
+Until the script is set up, or if Google does not answer within 8 seconds,
 the website uses a time-based ID instead, for example `RST-171226-T153712`
 (the T means "time": 15:37:12 IST). Orders never stop because of this, and a
 time-based ID can never be the same as a counted one.
