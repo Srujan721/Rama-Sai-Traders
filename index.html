@@ -375,6 +375,7 @@ body.lock .wafab{visibility:hidden}
     </div>
   </fieldset>
   <div id="delBox">
+    <p class="note" id="areaNote"></p>
     <label for="caddr">Delivery address</label>
     <textarea class="in" id="caddr" rows="2" autocomplete="street-address" aria-describedby="eaddr"></textarea>
     <label for="cmap">Google Maps location link</label>
@@ -442,6 +443,7 @@ const SHOP = {
    ================================================================ */
 const DELIVERY = { freeFrom: 899, payText: "Rider fare, paid by the customer to the delivery partner on receipt",
   short: "rider fare on receipt",
+  area: "Home delivery is available only for locations in Vijayawada at the moment.",
   note: "Delivery charges are paid separately to the delivery partner on receipt. We do not inflate prices to cover delivery." };
 
 /* ================================================================
@@ -942,7 +944,8 @@ const TRUCK = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true
 const shownPromos = livePromos.filter(x => x.show !== false);
 const promoText = shownPromos.length ? " · " + shownPromos.map(x => (x.label || x.code) + " with code " + x.code).join(" · ") : "";
 /* the strip text is built from DELIVERY and PROMOS; it repeats so the scroll fills wide screens and loops without a gap */
-const tickText = TRUCK + esc("Free delivery on orders of " + inr(DELIVERY.freeFrom) + " and above" + promoText);
+const tickText = TRUCK + esc("Free home delivery in Vijayawada on orders of " + inr(DELIVERY.freeFrom) + " and above" + promoText);
+$("areaNote").textContent = DELIVERY.area;
 $("trail").innerHTML = '<span>' + tickText + '</span>' + ('<span aria-hidden="true">' + tickText + '</span>').repeat(7);
 
 /* customer reviews */
