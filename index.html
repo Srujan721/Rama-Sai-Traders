@@ -1007,8 +1007,8 @@ let spyCat = null, spyQueued = false;
 function spy() {
   let cur = "";
   if (tab === "all" && !$("q").value.trim()) {
-    const line = document.querySelector(".top").getBoundingClientRect().bottom + 30;
-    for (const h of document.querySelectorAll("#main h2[data-sec]")) { if (h.getBoundingClientRect().top <= line) cur = h.dataset.sec; else break; }
+    const line = document.querySelector(".top").getBoundingClientRect().bottom - 4;   // a section counts once its heading slides under the sticky bar
+    for (const h of document.querySelectorAll("#main h2[data-sec]")) { if (h.getBoundingClientRect().top < line) cur = h.dataset.sec; else break; }
   }
   if (cur === spyCat) return;
   spyCat = cur;
