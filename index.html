@@ -433,13 +433,15 @@ const SHOP = {
 
 /* ================================================================
    1b. DELIVERY CHARGE
-   Free delivery when the items total is MORE than freeAbove.
-   Otherwise the delivery charge is not added to the bill: the
-   customer pays it at the time of receipt (text below). Pickup
+   Free delivery when the items total is freeFrom or more.
+   Below that, the delivery charge is not added to the bill: the
+   customer pays the rider fare (Rapido in Vijayawada) at the time
+   of receipt (text below). Pickup
    from the shop (customer leaves the address empty) has no charge.
    The items total is taken before any promo discount.
    ================================================================ */
-const DELIVERY = { freeAbove: 699, payText: "To be paid by the customer at the time of receipt of products",
+const DELIVERY = { freeFrom: 899, payText: "Rider fare, paid by the customer to the delivery partner on receipt",
+  short: "rider fare on receipt",
   note: "Delivery charges are paid separately to the delivery partner on receipt. We do not inflate prices to cover delivery." };
 
 /* ================================================================
@@ -940,7 +942,7 @@ const TRUCK = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true
 const shownPromos = livePromos.filter(x => x.show !== false);
 const promoText = shownPromos.length ? " · " + shownPromos.map(x => (x.label || x.code) + " with code " + x.code).join(" · ") : "";
 /* the strip text is built from DELIVERY and PROMOS; it repeats so the scroll fills wide screens and loops without a gap */
-const tickText = TRUCK + esc("Free delivery above " + inr(DELIVERY.freeAbove) + promoText);
+const tickText = TRUCK + esc("Free delivery on orders of " + inr(DELIVERY.freeFrom) + " and above" + promoText);
 $("trail").innerHTML = '<span>' + tickText + '</span>' + ('<span aria-hidden="true">' + tickText + '</span>').repeat(7);
 
 /* customer reviews */
@@ -1154,12 +1156,12 @@ function bill() {
   let payLater = false;
   if (pickup) rows.push({ label: "Delivery", text: "Pickup from shop, no charge" });
   else if (freeDel) rows.push({ label: "Delivery", text: "FREE", free: true });
-  else if (!known) rows.push({ label: "Delivery", text: "Free above " + inr(DELIVERY.freeAbove) + ". Below that, " + DELIVERY.payText.charAt(0).toLowerCase() + DELIVERY.payText.slice(1) });
-  else if (s.total > DELIVERY.freeAbove) rows.push({ label: "Delivery", text: "FREE", free: true });
+  else if (!known) rows.push({ label: "Delivery", text: "Free from " + inr(DELIVERY.freeFrom) + ". Below that, " + DELIVERY.short });
+  else if (s.total >= DELIVERY.freeFrom) rows.push({ label: "Delivery", text: "FREE", free: true });
   else { payLater = true; rows.push({ label: "Delivery charges", text: DELIVERY.payText }); }
   if (!pickup && known && !freeDel) {
-    if (s.total > DELIVERY.freeAbove) { nudge = "You get free delivery on this order."; nudgeOk = true; }
-    else nudge = "Add items worth " + inr(DELIVERY.freeAbove + 1 - s.total) + " more for free delivery.";
+    if (s.total >= DELIVERY.freeFrom) { nudge = "You get free delivery on this order."; nudgeOk = true; }
+    else nudge = "Add items worth " + inr(DELIVERY.freeFrom - s.total) + " more for free delivery.";
   }
   const delNote = !pickup && !freeDel && (payLater || !known);
   return { rows, nudge, nudgeOk, payLater, delNote, amount: known ? s.total - disc : 0, totalLabel: payLater ? "To pay (without delivery charges)" : "To pay", totalText: known ? inr(s.total - disc) : "Shop will confirm" };
