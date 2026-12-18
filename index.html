@@ -1075,7 +1075,7 @@ function buildText(id) {
      the name on one line and "500 g x 1 = ₹570" under it. */
   const keys = Object.keys(cart); if (!keys.length) return "";
   const s = summary(), f = form(), b = bill();
-  const RULE = "──────────────────", DASH = "- - - - - - - - -";
+  const RULE = "──────────────────", DOTS = "· · · · · · · · · · · ·";
   const L = [];
   if (id) L.push("*Order ID: " + id + "*");
   L.push("*New order from " + (plain(f.name) || "customer") + " on " + dateIN() + "*");
@@ -1086,7 +1086,7 @@ function buildText(id) {
     L.push(RULE, "*" + c.name.toUpperCase() + "*");
     ks.forEach((k, i) => {
       const { p, o } = OPT[k], q = cart[k];
-      if (i) L.push(DASH);
+      if (i) L.push(DOTS);
       L.push(++n + ". " + p.name + (p.types.length > 1 ? ", " + o.type : ""));
       L.push("    " + o.pack + " x " + q + " = " + (o.price ? inr(o.price * q) : "On request"));
     });
@@ -1095,15 +1095,17 @@ function buildText(id) {
      monospace block fits a phone bubble without wrapping (Android shows
      wide digits in monospace). Plain ASCII apart from ₹; the rule inside
      the block is hyphens, which every monospace font draws at one width. */
-  const known = !s.onReq, rows = [["Items", known ? inr(s.total) : s.total ? inr(s.total) + "+" : "On request"]];
+  // no ₹ inside the monospace block: WhatsApp draws ₹ in another font (columns drift) and links amounts after it
+  const num = t => String(t).replace(/₹/g, "");
+  const known = !s.onReq, rows = [["Items", known ? num(inr(s.total)) : s.total ? num(inr(s.total)) + "+" : "On request"]];
   for (const r of b.rows.slice(1)) {
-    if (r.wlabel) rows.push([promo.code, /^− /.test(r.text) ? "-" + r.text.slice(2) : r.text === "free delivery" ? "Free del." : /more to use$/.test(r.text) ? "Not met" : "Later"]);
+    if (r.wlabel) rows.push([promo.code, /^− /.test(r.text) ? "-" + num(r.text.slice(2)) : r.text === "free delivery" ? "Free del." : /more to use$/.test(r.text) ? "Not met" : "Later"]);
     else rows.push(["Delivery", r.free ? "FREE" : r.text === DELIVERY.payText ? "Extra" : "See note"]);
   }
-  const tot = ["To pay", known ? b.totalText : "To confirm"];
+  const tot = ["To pay", known ? num(b.totalText) : "To confirm"];
   const W = Math.max(...rows.concat([tot]).map(([l, v]) => l.length + 2 + v.length));
   const line = ([l, v]) => l + " ".repeat(W - l.length - v.length) + v;
-  L.push(RULE, "*BILL DETAILS* (" + s.items + (s.items === 1 ? " item)" : " items)"), "```" + rows.map(line).join("\n"), "-".repeat(W), line(tot) + "```");
+  L.push(RULE, "*BILL DETAILS* (" + s.items + (s.items === 1 ? " item" : " items") + ", in ₹)", "```" + rows.map(line).join("\n"), "_".repeat(W), line(tot) + "```");
   if (s.onReq) L.push("The shop will confirm prices for items marked On request.");
   if (!known) L.push("Free delivery from " + inr(DELIVERY.freeFrom) + ". Below that, rider fare on receipt.");
   if (b.payLater) L.push("To pay is without delivery charges. " + DELIVERY.note);
