@@ -1076,41 +1076,52 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 const dateIN = (d = new Date()) => d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear();
 const plain = t => String(t).replace(/[*_~`]/g, "").replace(/\s+/g, " ").trim();   // keep WhatsApp formatting marks out of customer text
 function buildText(id) {
-  /* Sections are split by a rule line. The whole message is in WhatsApp's
-     normal font. Items keep the name on one line and "500 g x 1 = ₹570"
-     under it. */
+  /* Sections are split by a rule line. The bill sits in a WhatsApp
+     monospace block (```) so the amounts line up; it is kept narrow so it
+     still reads in the slim bubble a Google Maps preview causes. Items keep
+     the name on one line and "500 g x 1 = ₹570" under it. */
   const keys = Object.keys(cart); if (!keys.length) return "";
   const s = summary(), f = form(), b = bill();
   const RULE = "──────────────────", DOTS = "· · · · · · · · · · · ·";
-  /* Items carry no leading number: WhatsApp turns any line that starts
-     with a number and a dot into an indented list, and no run of spaces
-     matches that indent on every phone. With no number, the item name and
-     the weight line both start at the left edge, so they line up exactly. */
+  /* WhatsApp shows a line that starts "1." as an indented numbered list
+     item, and it draws figure spaces at the width of a plain space. On
+     Android (measured from a real order) the item name then starts about
+     seven spaces in, so the weight line is indented by seven figure spaces,
+     plus two more for each extra digit of the item number. This lines the
+     weight up under the first letter of the item name to within a few
+     pixels; WhatsApp's own list indent is not under our control. */
+  const FIG = "\u2007";
   const L = [];
   if (id) L.push("*Order ID: " + id + "*");
   L.push("*New order from " + (plain(f.name) || "customer") + "*", "Date: " + dateIN());
   if (f.phoneShown) L.push("Phone: " + f.phoneShown);
+  let n = 0;
   for (const c of CATS) {
     const ks = keys.filter(k => OPT[k].p.cat === c.id); if (!ks.length) continue;
     L.push(RULE, "*" + c.name.toUpperCase() + "*");
     ks.forEach((k, i) => {
       const { p, o } = OPT[k], q = cart[k];
       if (i) L.push(DOTS);
-      L.push(p.name + (p.types.length > 1 ? ", " + o.type : ""));
-      L.push(o.pack + " x " + q + " = " + (o.price ? inr(o.price * q) : "On request"));
+      const no = String(++n);
+      L.push(no + "." + FIG + p.name + (p.types.length > 1 ? ", " + o.type : ""));
+      L.push(FIG.repeat(7 + 2 * (no.length - 1)) + o.pack + " x " + q + " = " + (o.price ? inr(o.price * q) : "On request"));
     });
   }
-  /* Bill rows as "Label: value" in the normal font, like the rest of the
-     message. Amounts carry no ₹ (the heading says "in ₹"), so WhatsApp does
-     not turn each one into a link. */
+  /* Bill rows as [label, value], kept to about 16 characters so the
+     monospace block fits a phone bubble without wrapping (Android shows
+     wide digits in monospace). Plain ASCII apart from ₹; the rule inside
+     the block is hyphens, which every monospace font draws at one width. */
+  // no ₹ inside the monospace block: WhatsApp draws ₹ in another font (columns drift) and links amounts after it
   const num = t => String(t).replace(/₹/g, "");
   const known = !s.onReq, rows = [["Items", known ? num(inr(s.total)) : s.total ? num(inr(s.total)) + "+" : "On request"]];
   for (const r of b.rows.slice(1)) {
-    if (r.wlabel) rows.push([promo.code, /^− /.test(r.text) ? "-" + num(r.text.slice(2)) : r.text === "free delivery" ? "Free delivery" : /more to use$/.test(r.text) ? "Not met" : "Later"]);
+    if (r.wlabel) rows.push([promo.code, /^− /.test(r.text) ? "-" + num(r.text.slice(2)) : r.text === "free delivery" ? "Free del." : /more to use$/.test(r.text) ? "Not met" : "Later"]);
     else rows.push(["Delivery", r.free ? "FREE" : r.text === DELIVERY.payText ? "Extra" : "See note"]);
   }
-  const tot = "To pay: " + (known ? num(b.totalText) : "To confirm");
-  L.push(RULE, "*BILL DETAILS* (" + s.items + (s.items === 1 ? " item" : " items") + ", in ₹)", ...rows.map(([l, v]) => l + ": " + v), "*" + tot + "*");
+  const tot = ["To pay", known ? num(b.totalText) : "To confirm"];
+  const W = Math.max(...rows.concat([tot]).map(([l, v]) => l.length + 2 + v.length));
+  const line = ([l, v]) => l + " ".repeat(W - l.length - v.length) + v;
+  L.push(RULE, "*BILL DETAILS* (" + s.items + (s.items === 1 ? " item" : " items") + ", in ₹)", "```" + rows.map(line).join("\n"), "_".repeat(W), line(tot) + "```");
   if (s.onReq) L.push("The shop will confirm prices for items marked On request.");
   if (!known) L.push("Free delivery from " + inr(DELIVERY.freeFrom) + ". Below that, rider fare on receipt.");
   if (b.payLater) L.push("To pay is without delivery charges. " + DELIVERY.note);
