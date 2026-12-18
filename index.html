@@ -1330,7 +1330,7 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape") { if (!$("optVeil").hidden) hide("optVeil"); else if (!$("cartVeil").hidden) hide("cartVeil"); } });
 $("q").addEventListener("input", drawGrid);
-$("openCart").addEventListener("click", () => { drawCart(); if ($("cartVeil").hidden) return; show("cartVeil"); if (!cartHist) { try { history.pushState({ rstCart: 1 }, ""); cartHist = true; } catch (e) {} } });
+$("openCart").addEventListener("click", () => { drawCart(); show("cartVeil"); if (!cartHist) { try { history.pushState({ rstCart: 1 }, ""); cartHist = true; } catch (e) {} } });
 
 /* cart sheet: Android back button, swipe down to close */
 if (history.state && history.state.rstCart) history.back();   // stale entry after a reload
