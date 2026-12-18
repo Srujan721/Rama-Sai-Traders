@@ -375,7 +375,8 @@ body.lock .wafab{visibility:hidden}
   <div id="delBox">
     <p class="note" id="areaNote"></p>
     <label for="caddr">Delivery address <span class="req" aria-hidden="true">*</span></label>
-    <textarea class="in" id="caddr" rows="2" autocomplete="street-address" aria-describedby="eaddr"></textarea>
+    <textarea class="in" id="caddr" rows="2" autocomplete="street-address" required aria-required="true" aria-describedby="ehome"></textarea>
+    <p class="err" id="ehome" hidden></p>
     <label for="cmap">Google Maps location <span class="req" aria-hidden="true">*</span></label>
     <div class="locrow"><input class="in" id="cmap" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Paste a Google Maps link" required aria-required="true" aria-describedby="eaddr"><button type="button" id="cloc">Use my location</button></div>
     <p class="note" id="locmsg" aria-live="polite"></p>
@@ -1232,13 +1233,14 @@ function check(show) {
   const f = form(), errs = [];
   const eName = f.name ? "" : "Please enter your name.";
   const ePhone = !f.phoneRaw ? "Please enter your phone number." : (f.phone ? "" : "Enter a 10-digit mobile number, for example 98765 43210.");
+  const eHome = f.addr ? "" : "Please enter your delivery address, with house or flat number.";
   let eAddr = "";
   if (!f.map) eAddr = "Please share your Google Maps location. Tap Use my location, or paste a Google Maps link.";
   else if (!isMapLink(f.map)) eAddr = "This does not look like a Google Maps link. Paste the link from Google Maps, or tap Use my location.";
   if (show) {
-    setErr("ename", "cname", eName); setErr("ephone", "cphone", ePhone); setErr("eaddr", "cmap", eAddr);
+    setErr("ename", "cname", eName); setErr("ephone", "cphone", ePhone); setErr("ehome", "caddr", eHome); setErr("eaddr", "cmap", eAddr);
   }
-  if (eName) errs.push("cname"); if (ePhone) errs.push("cphone"); if (eAddr) errs.push("cmap");
+  if (eName) errs.push("cname"); if (ePhone) errs.push("cphone"); if (eHome) errs.push("caddr"); if (eAddr) errs.push("cmap");
   return errs;
 }
 function guard(e) {
