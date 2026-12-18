@@ -1055,7 +1055,7 @@ function drawBar() {
 let openP = null;
 function drawOpt() {
   const p = PRODUCTS[openP];
-  let h = '<div class="shead"><span class="pic' + (p.photo ? ' ph0' : '') + '">' + pic(p) + '</span><div><h3 id="optTitle">' + esc(p.name) + '</h3>' + (p.te ? '<div class="te" lang="te">' + esc(p.te) + '</div>' : '') + '</div><button class="x" type="button" data-close aria-label="Close">×</button></div>';
+  let h = '<div class="grab" aria-hidden="true"></div><div class="shead"><span class="pic' + (p.photo ? ' ph0' : '') + '">' + pic(p) + '</span><div><h3 id="optTitle">' + esc(p.name) + '</h3>' + (p.te ? '<div class="te" lang="te">' + esc(p.te) + '</div>' : '') + '</div><button class="x" type="button" data-close aria-label="Close">×</button></div>';
   for (const t of p.types) {
     if (p.types.length > 1) h += '<div class="vt">' + esc(t.type) + '</div>';
     for (const o of p.opts.filter(o => o.type === t.type)) {
@@ -1068,7 +1068,7 @@ function drawOpt() {
   h += '<button class="done" type="button" data-close>' + (q ? "Done · " + q + " in cart" : "Done") + '</button>';
   $("optSheet").innerHTML = h;
 }
-function openOpt(i) { openP = i; drawOpt(); show("optVeil"); }
+function openOpt(i) { openP = i; drawOpt(); show("optVeil"); pushSheet("optVeil"); }
 
 /* cart sheet */
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -1306,9 +1306,10 @@ function refreshSend() {
 
 /* open / close */
 let lastFocus = null;
-let cartHist = false;   // true while the cart has its own history entry (Android back closes it)
+const hist = { optVeil: false, cartVeil: false };   // true while that sheet has its own history entry (Android back closes it)
+function pushSheet(id) { if (hist[id]) return; try { history.pushState({ rstSheet: id, d: Object.values(hist).filter(Boolean).length + 1 }, ""); hist[id] = true; } catch (e) {} }
 function show(id) { lastFocus = document.activeElement; $(id).hidden = false; document.body.classList.add("lock"); const b = $(id).querySelector("[data-close]"); if (b) b.focus(); }
-function hide(id) { if (id === "cartVeil" && cartHist) { cartHist = false; history.back(); } $(id).hidden = true; if ($("optVeil").hidden && $("cartVeil").hidden) { document.body.classList.remove("lock"); if (lastFocus && document.contains(lastFocus)) lastFocus.focus(); } }
+function hide(id) { if (hist[id]) { hist[id] = false; history.back(); } $(id).hidden = true; if ($("optVeil").hidden && $("cartVeil").hidden) { document.body.classList.remove("lock"); if (lastFocus && document.contains(lastFocus)) lastFocus.focus(); } }
 
 /* changing quantities */
 function bump(key, d) {
@@ -1331,13 +1332,16 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape") { if (!$("optVeil").hidden) hide("optVeil"); else if (!$("cartVeil").hidden) hide("cartVeil"); } });
 $("q").addEventListener("input", drawGrid);
-$("openCart").addEventListener("click", () => { drawCart(); show("cartVeil"); if (!cartHist) { try { history.pushState({ rstCart: 1 }, ""); cartHist = true; } catch (e) {} } });
+$("openCart").addEventListener("click", () => { drawCart(); show("cartVeil"); pushSheet("cartVeil"); });
 
-/* cart sheet: Android back button, swipe down to close */
-if (history.state && history.state.rstCart) history.back();   // stale entry after a reload
-window.addEventListener("popstate", () => { if (cartHist && !$("cartVeil").hidden) { cartHist = false; if (!$("optVeil").hidden) hide("optVeil"); hide("cartVeil"); } else cartHist = false; });
-(() => {
-  const sh = $("cartSheet"); let y0 = 0, dy = 0, t0 = 0, on = false, drag = false;
+/* option and cart sheets: Android back button, swipe down to close */
+if (history.state && (history.state.rstSheet || history.state.rstCart)) { try { history.go(-(history.state.d || 1)); } catch (e) {} }   // stale entries after a reload
+window.addEventListener("popstate", () => {
+  const cur = history.state && history.state.rstSheet;
+  for (const id of ["optVeil", "cartVeil"]) if (hist[id] && cur !== id) { hist[id] = false; if (!$(id).hidden) hide(id); }
+});
+function swipeClose(sheetId, veilId) {
+  const sh = $(sheetId); let y0 = 0, dy = 0, t0 = 0, on = false, drag = false;
   sh.addEventListener("touchstart", e => {
     on = false; drag = false; dy = 0;
     if (e.touches.length !== 1 || sh.scrollTop > 0) return;
@@ -1356,12 +1360,14 @@ window.addEventListener("popstate", () => { if (cartHist && !$("cartVeil").hidde
     if (!on) return; on = false;
     if (!drag) return; drag = false;
     const fast = dy > 40 && dy / Math.max(1, Date.now() - t0) > 0.5;
-    if (dy > Math.min(140, sh.offsetHeight * 0.25) || fast) { sh.classList.remove("drag"); sh.classList.add("snap"); sh.style.transform = "translateY(100%)"; setTimeout(() => { sh.classList.remove("snap"); sh.style.transform = ""; hide("cartVeil"); }, 200); return; }
+    if (dy > Math.min(140, sh.offsetHeight * 0.25) || fast) { sh.classList.remove("drag"); sh.classList.add("snap"); sh.style.transform = "translateY(100%)"; setTimeout(() => { sh.classList.remove("snap"); sh.style.transform = ""; hide(veilId); }, 200); return; }
     sh.classList.remove("drag"); sh.classList.add("snap"); sh.style.transform = "";
     setTimeout(() => sh.classList.remove("snap"), 220);
   };
   sh.addEventListener("touchend", end); sh.addEventListener("touchcancel", end);
-})();
+}
+swipeClose("optSheet", "optVeil");
+swipeClose("cartSheet", "cartVeil");
 for (const id of ["cname", "cphone", "caddr", "cmap", "cnote"]) $(id).addEventListener("input", () => { if (tried) check(true); refreshSend(); });
 document.querySelectorAll('input[name="pay"]').forEach(r => r.addEventListener("change", () => { payTouched = true; refreshSend(); }));
 $("cloc").addEventListener("click", () => {
