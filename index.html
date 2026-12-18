@@ -376,8 +376,8 @@ body.lock .wafab{visibility:hidden}
     <p class="note" id="areaNote"></p>
     <label for="caddr">Delivery address <span class="req" aria-hidden="true">*</span></label>
     <textarea class="in" id="caddr" rows="2" autocomplete="street-address" aria-describedby="eaddr"></textarea>
-    <label for="cmap">Google Maps location link</label>
-    <div class="locrow"><input class="in" id="cmap" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Paste a Google Maps link" aria-describedby="eaddr"><button type="button" id="cloc">Use my location</button></div>
+    <label for="cmap">Google Maps location <span class="req" aria-hidden="true">*</span></label>
+    <div class="locrow"><input class="in" id="cmap" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Paste a Google Maps link" required aria-required="true" aria-describedby="eaddr"><button type="button" id="cloc">Use my location</button></div>
     <p class="note" id="locmsg" aria-live="polite"></p>
     <p class="err" id="eaddr" hidden></p>
   </div>
@@ -1082,9 +1082,16 @@ function buildText(id) {
   const keys = Object.keys(cart); if (!keys.length) return "";
   const s = summary(), f = form(), b = bill();
   const RULE = "──────────────────", DOTS = "· · · · · · · · · · · ·";
+  /* Item number: "1." then a figure space (U+2007), not a plain space, so
+     WhatsApp does not turn the line into an indented numbered list; the
+     number then starts at the left edge under the section heading. The
+     weight line is indented by figure spaces (one digit wide each) and a
+     punctuation space (U+2008, the width of "."), so it starts exactly
+     under the first letter of the item name. */
+  const FIG = "\u2007", PUNC = "\u2008";
   const L = [];
   if (id) L.push("*Order ID: " + id + "*");
-  L.push("*New order from " + (plain(f.name) || "customer") + " on " + dateIN() + "*");
+  L.push("*New order from " + (plain(f.name) || "customer") + "*", "Date: " + dateIN());
   if (f.phoneShown) L.push("Phone: " + f.phoneShown);
   let n = 0;
   for (const c of CATS) {
@@ -1093,8 +1100,9 @@ function buildText(id) {
     ks.forEach((k, i) => {
       const { p, o } = OPT[k], q = cart[k];
       if (i) L.push(DOTS);
-      L.push(++n + ". " + p.name + (p.types.length > 1 ? ", " + o.type : ""));
-      L.push("    " + o.pack + " x " + q + " = " + (o.price ? inr(o.price * q) : "On request"));
+      const no = String(++n);
+      L.push(no + "." + FIG + p.name + (p.types.length > 1 ? ", " + o.type : ""));
+      L.push(FIG.repeat(no.length + 1).replace(/.$/, PUNC) + FIG + o.pack + " x " + q + " = " + (o.price ? inr(o.price * q) : "On request"));
     });
   }
   /* Bill rows as [label, value], kept to about 16 characters so the
@@ -1225,12 +1233,12 @@ function check(show) {
   const eName = f.name ? "" : "Please enter your name.";
   const ePhone = !f.phoneRaw ? "Please enter your phone number." : (f.phone ? "" : "Enter a 10-digit mobile number, for example 98765 43210.");
   let eAddr = "";
-  if (f.map && !isMapLink(f.map)) eAddr = "This does not look like a Google Maps link. Paste the link from Google Maps, or tap Use my location.";
-  else if (!f.addr && !f.map) eAddr = "Please enter your delivery address or share your Google Maps location.";
+  if (!f.map) eAddr = "Please share your Google Maps location. Tap Use my location, or paste a Google Maps link.";
+  else if (!isMapLink(f.map)) eAddr = "This does not look like a Google Maps link. Paste the link from Google Maps, or tap Use my location.";
   if (show) {
-    setErr("ename", "cname", eName); setErr("ephone", "cphone", ePhone); setErr("eaddr", ["caddr", "cmap"], eAddr);
+    setErr("ename", "cname", eName); setErr("ephone", "cphone", ePhone); setErr("eaddr", "cmap", eAddr);
   }
-  if (eName) errs.push("cname"); if (ePhone) errs.push("cphone"); if (eAddr) errs.push(f.map && !f.addr ? "cmap" : "caddr");
+  if (eName) errs.push("cname"); if (ePhone) errs.push("cphone"); if (eAddr) errs.push("cmap");
   return errs;
 }
 function guard(e) {
@@ -1380,7 +1388,7 @@ $("cloc").addEventListener("click", () => {
     if (tried) check(true); refreshSend();
   }, err => {
     $("cloc").disabled = false;
-    $("locmsg").textContent = err.code === 1 ? "Location permission was not given. Enter your address or paste a Google Maps link." : "Could not get your location. Enter your address or paste a Google Maps link.";
+    $("locmsg").textContent = err.code === 1 ? "Location permission was not given. Allow location for this site, or paste a Google Maps link." : "Could not get your location. Try again, or paste a Google Maps link.";
   }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
 });
 function setPmsg(t, cls) { $("pmsg").textContent = t; $("pmsg").className = "pmsg" + (cls ? " " + cls : ""); }
