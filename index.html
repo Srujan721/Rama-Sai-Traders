@@ -1101,16 +1101,21 @@ function buildText(id) {
       L.push("    " + o.pack + " x " + q + " = " + (o.price ? inr(o.price * q) : "On request"));
     });
   }
-  /* bill rows as [label, value]; long texts shortened to fit the block */
-  const val = t => t.replace("Pickup from shop, no charge", "No charge").replace(/^Free from .*$/, "See note")
-    .replace(DELIVERY.payText, "On receipt").replace(/^− /, "-").replace(/^Price on request$/, "On request")
-    .replace(/ \+ (\d+) on request$/, " + $1 more");
-  const rows = [["Items", String(s.items)]];
-  for (const r of b.rows) rows.push([r.wlabel || (r.label === "Delivery charges" ? "Delivery" : r.label), val(r.wtext || r.text)]);
-  const tot = ["To pay", b.totalText.replace("Shop will confirm", "To confirm")];
+  /* Bill rows as [label, value], kept to about 16 characters so the
+     monospace block fits a phone bubble without wrapping (Android shows
+     wide digits in monospace). Plain ASCII apart from ₹; the rule inside
+     the block is hyphens, which every monospace font draws at one width. */
+  const known = !s.onReq, rows = [["Items", known ? inr(s.total) : s.total ? inr(s.total) + "+" : "On request"]];
+  for (const r of b.rows.slice(1)) {
+    if (r.wlabel) rows.push([promo.code, /^− /.test(r.text) ? "-" + r.text.slice(2) : r.text === "free delivery" ? "Free del." : /more to use$/.test(r.text) ? "Not met" : "Later"]);
+    else rows.push(["Delivery", r.free ? "FREE" : /^Pickup/.test(r.text) ? "Pickup" : r.text === DELIVERY.payText ? "Extra" : "See note"]);
+  }
+  const tot = ["To pay", known ? b.totalText : "To confirm"];
   const W = Math.max(...rows.concat([tot]).map(([l, v]) => l.length + 2 + v.length));
   const line = ([l, v]) => l + " ".repeat(W - l.length - v.length) + v;
-  L.push(RULE, "*BILL DETAILS*", "```", ...rows.map(line), "─".repeat(W), line(tot), "```");
+  L.push(RULE, "*BILL DETAILS* (" + s.items + (s.items === 1 ? " item)" : " items)"), "```" + rows.map(line).join("\n"), "-".repeat(W), line(tot) + "```");
+  if (s.onReq) L.push("The shop will confirm prices for items marked On request.");
+  if (!known && !f.pickup) L.push("Free delivery from " + inr(DELIVERY.freeFrom) + ". Below that, rider fare on receipt.");
   if (b.payLater) L.push("To pay is without delivery charges. " + DELIVERY.note);
   else if (b.delNote) L.push(DELIVERY.note);
   if (id) L.push(RULE, "*Payment: " + payText(b) + "*");
@@ -1118,6 +1123,7 @@ function buildText(id) {
   if (f.note) L.push(RULE, "*Notes:* " + f.note);
   if (!f.pickup && (f.addr || f.map)) {
     L.push(RULE, "*Delivery address*");
+    if (f.phoneShown) L.push("Phone: " + f.phoneShown);
     if (f.addr) L.push(f.addr.replace(/\s*\n\s*/g, ", "));
     if (f.map) L.push("Location: " + f.map);
   }
