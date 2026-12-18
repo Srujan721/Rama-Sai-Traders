@@ -367,23 +367,15 @@ body.lock .wafab{visibility:hidden}
   <label for="cphone">Phone number <span class="req" aria-hidden="true">*</span></label>
   <input class="in" id="cphone" type="tel" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile number" required aria-required="true" aria-describedby="ephone">
   <p class="err" id="ephone" hidden></p>
-  <fieldset class="mode">
-    <legend>How would you like to get your order? <span class="req" aria-hidden="true">*</span></legend>
-    <div class="seg">
-      <label><input type="radio" name="mode" value="delivery" checked>Home delivery</label>
-      <label><input type="radio" name="mode" value="pickup">Pickup from shop</label>
-    </div>
-  </fieldset>
   <div id="delBox">
     <p class="note" id="areaNote"></p>
-    <label for="caddr">Delivery address</label>
+    <label for="caddr">Delivery address <span class="req" aria-hidden="true">*</span></label>
     <textarea class="in" id="caddr" rows="2" autocomplete="street-address" aria-describedby="eaddr"></textarea>
     <label for="cmap">Google Maps location link</label>
     <div class="locrow"><input class="in" id="cmap" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Paste a Google Maps link" aria-describedby="eaddr"><button type="button" id="cloc">Use my location</button></div>
     <p class="note" id="locmsg" aria-live="polite"></p>
     <p class="err" id="eaddr" hidden></p>
   </div>
-  <p class="note" id="pickNote" hidden>Collect your order at our main store in One Town, Vijayawada.</p>
   <fieldset class="mode" id="payBox">
     <legend>How would you like to pay? <span class="req" aria-hidden="true">*</span></legend>
     <div class="seg">
@@ -437,8 +429,7 @@ const SHOP = {
    Free delivery when the items total is freeFrom or more.
    Below that, the delivery charge is not added to the bill: the
    customer pays the rider fare (Rapido in Vijayawada) at the time
-   of receipt (text below). Pickup
-   from the shop (customer leaves the address empty) has no charge.
+   of receipt (text below). Home delivery is the only order type.
    The items total is taken before any promo discount.
    ================================================================ */
 const DELIVERY = { freeFrom: 899, payText: "Rider fare, paid by the customer to the delivery partner on receipt",
@@ -1089,7 +1080,6 @@ function buildText(id) {
   if (id) L.push("*Order ID: " + id + "*");
   L.push("*New order from " + (plain(f.name) || "customer") + " on " + dateIN() + "*");
   if (f.phoneShown) L.push("Phone: " + f.phoneShown);
-  L.push("Order type: " + (f.pickup ? "Pickup from shop" : "Home delivery"));
   let n = 0;
   for (const c of CATS) {
     const ks = keys.filter(k => OPT[k].p.cat === c.id); if (!ks.length) continue;
@@ -1108,20 +1098,20 @@ function buildText(id) {
   const known = !s.onReq, rows = [["Items", known ? inr(s.total) : s.total ? inr(s.total) + "+" : "On request"]];
   for (const r of b.rows.slice(1)) {
     if (r.wlabel) rows.push([promo.code, /^− /.test(r.text) ? "-" + r.text.slice(2) : r.text === "free delivery" ? "Free del." : /more to use$/.test(r.text) ? "Not met" : "Later"]);
-    else rows.push(["Delivery", r.free ? "FREE" : /^Pickup/.test(r.text) ? "Pickup" : r.text === DELIVERY.payText ? "Extra" : "See note"]);
+    else rows.push(["Delivery", r.free ? "FREE" : r.text === DELIVERY.payText ? "Extra" : "See note"]);
   }
   const tot = ["To pay", known ? b.totalText : "To confirm"];
   const W = Math.max(...rows.concat([tot]).map(([l, v]) => l.length + 2 + v.length));
   const line = ([l, v]) => l + " ".repeat(W - l.length - v.length) + v;
   L.push(RULE, "*BILL DETAILS* (" + s.items + (s.items === 1 ? " item)" : " items)"), "```" + rows.map(line).join("\n"), "-".repeat(W), line(tot) + "```");
   if (s.onReq) L.push("The shop will confirm prices for items marked On request.");
-  if (!known && !f.pickup) L.push("Free delivery from " + inr(DELIVERY.freeFrom) + ". Below that, rider fare on receipt.");
+  if (!known) L.push("Free delivery from " + inr(DELIVERY.freeFrom) + ". Below that, rider fare on receipt.");
   if (b.payLater) L.push("To pay is without delivery charges. " + DELIVERY.note);
   else if (b.delNote) L.push(DELIVERY.note);
   if (id) L.push(RULE, "*Payment: " + payText(b) + "*");
   if (id && useUpi(b)) L.push("_Please verify in PhonePe before confirming._");
   if (f.note) L.push(RULE, "*Notes:* " + f.note);
-  if (!f.pickup && (f.addr || f.map)) {
+  if (f.addr || f.map) {
     L.push(RULE, "*Delivery address*");
     if (f.phoneShown) L.push("Phone: " + f.phoneShown);
     if (f.addr) L.push(f.addr.replace(/\s*\n\s*/g, ", "));
@@ -1153,7 +1143,7 @@ function drawBill() {
 /* bill: items total, promo, delivery and amount to pay */
 let promo = null;   // the applied promo, if any
 function bill() {
-  const s = summary(), known = !s.onReq, pickup = mode() === "pickup";
+  const s = summary(), known = !s.onReq;
   const rows = [];
   rows.push({ label: "Items total", text: known ? inr(s.total) : (s.total ? inr(s.total) + " + " + s.onReq + " on request" : "Price on request") });
   let disc = 0, freeDel = false, nudge = "", nudgeOk = false;
@@ -1172,24 +1162,23 @@ function bill() {
     }
   }
   let payLater = false;
-  if (pickup) rows.push({ label: "Delivery", text: "Pickup from shop, no charge" });
-  else if (freeDel) rows.push({ label: "Delivery", text: "FREE", free: true });
+  if (freeDel) rows.push({ label: "Delivery", text: "FREE", free: true });
   else if (!known) rows.push({ label: "Delivery", text: "Free from " + inr(DELIVERY.freeFrom) + ". Below that, " + DELIVERY.short });
   else if (s.total >= DELIVERY.freeFrom) rows.push({ label: "Delivery", text: "FREE", free: true });
   else { payLater = true; rows.push({ label: "Delivery charges", text: DELIVERY.payText }); }
-  if (!pickup && known && !freeDel) {
+  if (known && !freeDel) {
     if (s.total >= DELIVERY.freeFrom) { nudge = "You get free delivery on this order."; nudgeOk = true; }
     else nudge = "Add items worth " + inr(DELIVERY.freeFrom - s.total) + " more for free delivery.";
   }
-  const delNote = !pickup && !freeDel && (payLater || !known);
+  const delNote = !freeDel && (payLater || !known);
   return { rows, nudge, nudgeOk, payLater, delNote, amount: known ? s.total - disc : 0, totalLabel: payLater ? "To pay (without delivery charges)" : "To pay", totalText: known ? inr(s.total - disc) : "Shop will confirm" };
 }
-/* payment: UPI (pay now) or cash on delivery / at the shop */
+/* payment: UPI (pay now) or cash on delivery */
 let payTouched = false;
 const upiOk = b => !!UPI.id && b.amount > 0;
 const payMode = () => (document.querySelector('input[name="pay"]:checked') || {}).value || "cod";
 const useUpi = (b = bill()) => upiOk(b) && payMode() === "upi";
-const codText = () => mode() === "pickup" ? "Pay at the shop" : "Cash on delivery";
+const codText = () => "Cash on delivery";
 const payText = b => useUpi(b) ? "UPI (customer says paid " + inr(b.amount) + ")" : codText();
 const upiLink = (b, id) => "upi://pay?pa=" + UPI.id + "&pn=" + encodeURIComponent(UPI.name) + "&am=" + b.amount.toFixed(2) + "&cu=INR&tn=" + encodeURIComponent(id || "Order");
 function drawPay(b) {
@@ -1202,7 +1191,6 @@ function drawPay(b) {
   $("payNote").textContent = !ok && UPI.id ? "Pay now by UPI opens when every item in your cart has a price. The shop will confirm the amount on WhatsApp." : "";
 }
 /* customer details and checks */
-const mode = () => (document.querySelector('input[name="mode"]:checked') || {}).value || "delivery";
 function cleanPhone(v) {
   let d = String(v).replace(/[^\d+]/g, "");
   if (d.startsWith("+")) d = d.slice(1); else if (d.length === 11 && d.startsWith("0")) d = d.slice(1);
@@ -1216,7 +1204,7 @@ function form() {
   return {
     name: $("cname").value.trim(), phoneRaw: $("cphone").value.trim(), phone: ph,
     phoneShown: ph ? "+91 " + ph.slice(0, 5) + " " + ph.slice(5) : $("cphone").value.trim(),
-    pickup: mode() === "pickup", addr: $("caddr").value.trim(), map: $("cmap").value.trim(), note: $("cnote").value.trim()
+    addr: $("caddr").value.trim(), map: $("cmap").value.trim(), note: $("cnote").value.trim()
   };
 }
 let tried = false;   // show errors only after the first Send / Copy attempt
@@ -1229,10 +1217,8 @@ function check(show) {
   const eName = f.name ? "" : "Please enter your name.";
   const ePhone = !f.phoneRaw ? "Please enter your phone number." : (f.phone ? "" : "Enter a 10-digit mobile number, for example 98765 43210.");
   let eAddr = "";
-  if (!f.pickup) {
-    if (f.map && !isMapLink(f.map)) eAddr = "This does not look like a Google Maps link. Paste the link from Google Maps, or tap Use my location.";
-    else if (!f.addr && !f.map) eAddr = "For home delivery, enter your address or share your Google Maps location.";
-  }
+  if (f.map && !isMapLink(f.map)) eAddr = "This does not look like a Google Maps link. Paste the link from Google Maps, or tap Use my location.";
+  else if (!f.addr && !f.map) eAddr = "Please enter your delivery address or share your Google Maps location.";
   if (show) {
     setErr("ename", "cname", eName); setErr("ephone", "cphone", ePhone); setErr("eaddr", ["caddr", "cmap"], eAddr);
   }
@@ -1264,8 +1250,8 @@ function orderLog() {
   const f = form(), b = bill(), lines = buildText().split("\n");
   const items = lines.filter(l => /^\d+\. /.test(l) || / x \d+ = /.test(l));
   const it = []; for (let i = 0; i < items.length; i += 2) it.push(items[i].replace(/^\d+\. /, "") + ": " + (items[i + 1] || "").trim());
-  return { name: f.name, phone: f.phoneShown, type: f.pickup ? "Pickup from shop" : "Home delivery", items: it.join("\n"),
-    total: b.totalText + " · " + (useUpi(b) ? "UPI claimed, verify in PhonePe" : codText()), address: f.pickup ? "" : f.addr, map: f.pickup ? "" : f.map, notes: f.note };
+  return { name: f.name, phone: f.phoneShown, type: "Home delivery", items: it.join("\n"),
+    total: b.totalText + " · " + (useUpi(b) ? "UPI claimed, verify in PhonePe" : codText()), address: f.addr, map: f.map, notes: f.note };
 }
 async function orderId() {
   const body = buildText(), have = savedId(body);
@@ -1338,13 +1324,6 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { if (!$("op
 $("q").addEventListener("input", drawGrid);
 $("openCart").addEventListener("click", () => { drawCart(); show("cartVeil"); });
 for (const id of ["cname", "cphone", "caddr", "cmap", "cnote"]) $(id).addEventListener("input", () => { if (tried) check(true); refreshSend(); });
-function setMode() {
-  const pick = mode() === "pickup";
-  $("delBox").hidden = pick; $("pickNote").hidden = !pick;
-  if (tried) check(true);
-  drawBill();
-}
-document.querySelectorAll('input[name="mode"]').forEach(r => r.addEventListener("change", setMode));
 document.querySelectorAll('input[name="pay"]').forEach(r => r.addEventListener("change", () => { payTouched = true; refreshSend(); }));
 $("cloc").addEventListener("click", () => {
   if (!navigator.geolocation) { $("locmsg").textContent = "This browser cannot share your location. Paste a Google Maps link instead."; return; }
