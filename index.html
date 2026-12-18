@@ -130,7 +130,7 @@ h1{font-size:23px;line-height:1.15;margin:0;letter-spacing:-.01em;text-shadow:0 
 h2{font-size:19px;margin:20px 0 10px;display:flex;align-items:center;gap:8px}
 h2::before{content:"";width:6px;height:20px;border-radius:3px;background:var(--brand)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.card{background:var(--card);border:1px solid var(--cardline);border-radius:16px;padding:8px;display:flex;flex-direction:column;box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s}
+.card{position:relative;background:var(--card);border:1px solid var(--cardline);border-radius:16px;padding:8px;display:flex;flex-direction:column;box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s}
 .pic{aspect-ratio:1;border-radius:12px;background:var(--tile);display:grid;place-items:center;overflow:hidden;border:0;padding:0;width:100%}
 .pic svg{width:82%;height:82%}
 .pic img{width:100%;height:100%;object-fit:cover}
@@ -144,6 +144,9 @@ h2::before{content:"";width:6px;height:20px;border-radius:3px;background:var(--b
 .price.req{font-weight:500;font-size:12.5px;color:var(--mute);line-height:1.2}
 .add{height:38px;min-width:76px;padding:0 12px;border-radius:10px;border:1.5px solid var(--go);background:var(--go2);color:var(--go);font-weight:800;letter-spacing:.02em;box-shadow:0 2px 6px rgba(var(--gorgb),.15)}
 .add:hover{background:var(--brandsoft)}
+.oos{flex:none;padding:6px 9px;border-radius:10px;background:var(--brandsoft);color:var(--mute);font-weight:700;font-size:12.5px;text-align:center;line-height:1.2}
+.card.out .pic{opacity:.55}
+.topb{position:absolute;z-index:1;top:14px;left:14px;padding:3px 8px;border-radius:999px;background:var(--sun);color:var(--suntx);font-weight:800;font-size:11.5px;box-shadow:0 1px 4px rgba(0,0,0,.18);pointer-events:none}
 .step{display:inline-flex;align-items:center;height:38px;border-radius:10px;background:var(--go);color:#fff;font-weight:800;flex:none}
 .step button{width:34px;height:38px;border:0;background:transparent;color:#fff;font-size:20px;line-height:1}
 .step span{min-width:22px;text-align:center}
@@ -897,19 +900,82 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 const inr = n => "₹" + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 2 });
 const KEY = "rst-cart-v2";
 
-PRODUCTS.forEach((p, i) => { p.i = i; p.opts = []; p.types.forEach(t => Object.entries(t.packs).forEach(([pack, price]) => p.opts.push({ type: t.type, pack, price: Number(price) || 0, key: p.name + "|" + t.type + "|" + pack }))); });
-const OPT = {}; PRODUCTS.forEach(p => p.opts.forEach(o => OPT[o.key] = { p, o }));
+const OPT = {};
+function indexProducts() {
+  for (const k of Object.keys(OPT)) delete OPT[k];
+  PRODUCTS.forEach((p, i) => {
+    p.i = i; p.opts = [];
+    p.types.forEach(t => Object.entries(t.packs).forEach(([pack, price]) => p.opts.push({ type: t.type, pack, price: Number(price) || 0, out: !!t.out, key: p.name + "|" + t.type + "|" + pack })));
+    p.out = p.opts.every(o => o.out);
+    p.opts.forEach(o => OPT[o.key] = { p, o });
+  });
+}
+
+/* ================================================================
+   Live catalogue from the Google Sheet (tabs Catalogue, Offers and
+   Settings in the "RST Orders" sheet; see tools/CATALOGUE-SETUP.md).
+   The Apps Script at ORDER_ID_URL answers ?catalogue=1 with the rows.
+   The page first shows the last catalogue it saw (or the built-in
+   lists above), then applies the sheet as soon as it answers. If the
+   sheet cannot be read, the built-in lists stay in use.
+   ================================================================ */
+const CAT_KEY = "rst-catalogue-v1";
+const BUILTIN = PRODUCTS.map(p => ({ name: p.name, te: p.te, icon: p.icon, photo: p.photo }));
+const CAT_ICON = { dry: "mixed", nuts: "seed", spice: "star", masala: "heap" };
+let TOP = new Set();   // lower-case product names with the "Most ordered" badge
+function setCatalogue(d) {
+  if (!d || d.ok !== true || !Array.isArray(d.products)) return false;
+  const catId = {}; CATS.forEach(c => { catId[c.name.toLowerCase()] = c.id; catId[c.id] = c.id; });
+  const base = {}; BUILTIN.forEach(b => base[b.name.toLowerCase()] = b);
+  const list = [], byName = {};
+  for (const r of d.products) {
+    if (!r || typeof r !== "object" || r.show === false) continue;
+    const name = String(r.name || "").trim().slice(0, 80), grade = String(r.grade || "").trim().slice(0, 60) || "Standard";
+    const cat = catId[String(r.cat || "").trim().toLowerCase()];
+    if (!name || !cat || name.includes("|") || grade.includes("|")) continue;
+    const packs = {};
+    for (const [k, v] of Object.entries(r.packs && typeof r.packs === "object" ? r.packs : {})) {
+      const size = String(k).trim().slice(0, 30), n = Number(v);
+      if (size && !size.includes("|") && isFinite(n) && n >= 0 && n < 1e7) packs[size] = Math.round(n * 100) / 100;
+    }
+    if (!Object.keys(packs).length) continue;
+    let p = byName[name.toLowerCase()];
+    if (!p) {
+      const b = base[name.toLowerCase()] || {}, ph = String(r.photo || "").trim();
+      p = { cat, name, te: String(r.te || b.te || "").trim().slice(0, 80), icon: b.icon || CAT_ICON[cat], photo: /^images\/[\w.-]+\.(webp|jpe?g|png)$/i.test(ph) ? ph : (b.photo || ""), types: [] };
+      byName[name.toLowerCase()] = p; list.push(p);
+    }
+    if (!p.types.some(t => t.type === grade)) p.types.push({ type: grade, packs, out: r.stock === false });
+  }
+  if (!list.length) return false;   // an empty or broken sheet never empties the shop
+  PRODUCTS.length = 0; list.forEach(p => PRODUCTS.push(p));
+  if (Array.isArray(d.offers)) {
+    PROMOS.length = 0;
+    for (const o of d.offers) {
+      if (!o || !/^[A-Za-z0-9_-]{2,20}$/.test(String(o.code || "")) || !["percent", "flat", "freedelivery"].includes(o.type)) continue;
+      const num = v => Math.max(0, Number(v) || 0), day = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) ? String(v) : "";
+      PROMOS.push({ code: String(o.code).toUpperCase(), label: String(o.label || "").slice(0, 80), type: o.type, value: o.type === "percent" ? Math.min(100, num(o.value)) : num(o.value),
+        maxOff: num(o.maxOff), minCart: num(o.minCart), from: day(o.from), until: day(o.until), show: o.show !== false });
+    }
+  }
+  TOP = new Set((Array.isArray(d.top) ? d.top : []).map(n => String(n).trim().toLowerCase()));
+  indexProducts();
+  return true;
+}
+indexProducts();
+let catSeen = "";
+try { const c = localStorage.getItem(CAT_KEY) || ""; if (c && setCatalogue(JSON.parse(c))) catSeen = c; } catch (e) {}
 
 let cart = {};
 try { cart = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { cart = {}; }
-for (const k of Object.keys(cart)) if (!OPT[k] || !(cart[k] > 0)) delete cart[k];
+for (const k of Object.keys(cart)) if (!OPT[k] || OPT[k].o.out || !(cart[k] > 0)) delete cart[k];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} };
 
 const pic = p => p.photo ? '<img src="' + esc(p.photo) + '" alt="" loading="lazy" data-i="' + p.i + '">' : iconSVG(p.icon);
 document.addEventListener("error", e => { const im = e.target; if (im.tagName === "IMG" && im.dataset.i) { const p = PRODUCTS[im.dataset.i]; im.parentNode.classList.remove("ph0"); im.outerHTML = iconSVG(p.icon); } }, true);
 const qtyOf = p => p.opts.reduce((s, o) => s + (cart[o.key] || 0), 0);
 const priceText = p => {
-  const ps = p.opts.map(o => o.price).filter(x => x > 0);
+  const ps = p.opts.filter(o => p.out || !o.out).map(o => o.price).filter(x => x > 0);
   if (!ps.length) return '<span class="price req">Price on<br>request</span>';
   const min = Math.min(...ps);
   return '<span class="price">' + (p.opts.length > 1 ? '<small style="font-weight:400;font-size:12px">from </small>' : '') + inr(min) + '</span>';
@@ -936,15 +1002,19 @@ const logoImg = $("logo").querySelector("img"); if (logoImg) logoImg.addEventLis
 
 /* offers: free-delivery rule and any running promo */
 const today = (() => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); })();
-const livePromos = PROMOS.filter(x => x && x.code && (!x.from || today >= x.from) && (!x.until || today <= x.until));
+const isLive = x => x && x.code && (!x.from || today >= x.from) && (!x.until || today <= x.until);
+let livePromos = PROMOS.filter(isLive);
 const findPromo = code => livePromos.find(x => x.code.toUpperCase() === String(code).trim().toUpperCase());
 const TRUCK = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M3 6h11v9H3zM14 9h4l3 3v3h-7zM6.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm11 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg>';
+function drawTicker() {
 const shownPromos = livePromos.filter(x => x.show !== false);
 const promoText = shownPromos.length ? " · " + shownPromos.map(x => (x.label || x.code) + " with code " + x.code).join(" · ") : "";
 /* the strip text is built from DELIVERY and PROMOS; it repeats so the scroll fills wide screens and loops without a gap */
 const tickText = TRUCK + esc("Free home delivery in Vijayawada on orders of " + inr(DELIVERY.freeFrom) + " and above" + promoText);
-$("areaNote").textContent = DELIVERY.area;
 $("trail").innerHTML = '<span>' + tickText + '</span>' + ('<span aria-hidden="true">' + tickText + '</span>').repeat(7);
+}
+drawTicker();
+$("areaNote").textContent = DELIVERY.area;
 
 /* customer reviews */
 const initials = n => String(n).trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0).toUpperCase()).join("");
@@ -987,7 +1057,7 @@ function drawTabs() {
 function cardFoot(p) {
   const q = qtyOf(p);
   const one = p.opts.length === 1;
-  const btn = q ? stepper(q, (one ? "one" : "sheet"), p.name) : '<button class="add" type="button" data-act="' + (one ? "one+" : "open") + '" aria-label="Add ' + esc(p.name) + '">ADD</button>';
+  const btn = q ? stepper(q, (one ? "one" : "sheet"), p.name) : p.out ? '<span class="oos">Out of stock</span>' : '<button class="add" type="button" data-act="' + (one ? "one+" : "open") + '" aria-label="Add ' + esc(p.name) + '">ADD</button>';
   return priceText(p) + btn;
 }
 function card(p) {
@@ -995,7 +1065,8 @@ function card(p) {
   const opt = p.opts.length > 1
     ? '<button class="opt" type="button" data-act="open">' + (nt > 1 ? '<b>' + nt + ' types</b> · ' : '') + np + ' sizes ▾</button>'
     : '<span class="opt" style="border:0;padding-left:2px">' + esc(p.opts[0].pack) + '</span>';
-  return '<article class="card" data-p="' + p.i + '">' +
+  const top = !p.out && TOP.has(p.name.toLowerCase()) ? '<span class="topb">★ Most ordered</span>' : '';
+  return '<article class="card' + (p.out ? ' out' : '') + '" data-p="' + p.i + '">' + top +
     '<button class="pic' + (p.photo ? ' ph0' : '') + '" type="button" data-act="open" aria-label="Options for ' + esc(p.name) + '">' + pic(p) + '</button>' +
     '<div class="nm">' + esc(p.name) + '</div>' + (p.te ? '<div class="te" lang="te">' + esc(p.te) + '</div>' : '') +
     opt + '<div class="foot">' + cardFoot(p) + '</div></article>';
@@ -1062,7 +1133,7 @@ function drawOpt() {
     for (const o of p.opts.filter(o => o.type === t.type)) {
       const q = cart[o.key] || 0;
       h += '<div class="orow"><span class="l"><b>' + esc(o.pack) + '</b><small>' + (o.price ? inr(o.price) : "Price on request") + '</small></span>' +
-        (q ? stepper(q, "k:" + o.key, o.pack) : '<button class="add" type="button" data-act="k:' + esc(o.key) + '+" aria-label="Add ' + esc(t.type + " " + o.pack) + '">ADD</button>') + '</div>';
+        (q ? stepper(q, "k:" + o.key, o.pack) : o.out ? '<span class="oos">Out of stock</span>' : '<button class="add" type="button" data-act="k:' + esc(o.key) + '+" aria-label="Add ' + esc(t.type + " " + o.pack) + '">ADD</button>') + '</div>';
     }
   }
   const q = qtyOf(p);
@@ -1266,9 +1337,9 @@ function savedId(body) {   // the same order sent again on the same day keeps it
   try { const o = JSON.parse(sessionStorage.getItem(OID_KEY) || "null"); return o && o.body === body && o.day === istParts().day ? o.id : ""; } catch (e) { return ""; }
 }
 function orderLog() {
-  const f = form(), b = bill(), lines = buildText().split("\n");
-  const items = lines.filter(l => /^\d+\. /.test(l) || / x \d+ = /.test(l));
-  const it = []; for (let i = 0; i < items.length; i += 2) it.push(items[i].replace(/^\d+\. /, "") + ": " + (items[i + 1] || "").trim());
+  const f = form(), b = bill();
+  /* one line per cart item, "Product, Grade: 500 g x 3 = ₹810"; the sheet counts "Most ordered" from these lines */
+  const it = Object.keys(cart).map(k => { const { p, o } = OPT[k], q = cart[k]; return p.name + (p.types.length > 1 ? ", " + o.type : "") + ": " + o.pack + " x " + q + " = " + (o.price ? inr(o.price * q) : "On request"); });
   return { name: f.name, phone: f.phoneShown, type: "Home delivery", items: it.join("\n"),
     total: b.totalText + " · " + (useUpi(b) ? "UPI claimed, verify in PhonePe" : codText()), address: f.addr, map: f.map, notes: f.note };
 }
@@ -1324,6 +1395,7 @@ function hide(id) { if (hist[id]) { hist[id] = false; history.back(); } $(id).hi
 
 /* changing quantities */
 function bump(key, d) {
+  if (d > 0 && (!OPT[key] || OPT[key].o.out)) return;
   const n = (cart[key] || 0) + d;
   if (n > 0) cart[key] = Math.min(n, 99); else delete cart[key];
   save(); refreshCard(OPT[key].p); drawBar();
@@ -1455,6 +1527,34 @@ $("clear").addEventListener("click", () => {
 });
 
 drawTabs(); drawGrid(); drawBar();
+
+/* live catalogue: ask the sheet, apply it if it changed since the last visit */
+function applyCatalogue(d) {
+  const openName = !$("optVeil").hidden && PRODUCTS[openP] ? PRODUCTS[openP].name : null;
+  if (!setCatalogue(d)) return false;
+  livePromos = PROMOS.filter(isLive);
+  if (promo) { const p = findPromo(promo.code); if (p) promo = p; else clearPromo(); }
+  const gone = [];
+  for (const k of Object.keys(cart)) if (!OPT[k] || OPT[k].o.out) { gone.push(k.split("|").slice(0, 2).join(", ")); delete cart[k]; }
+  save(); drawTicker(); drawTabs(); drawGrid(); drawBar(); drawOffers();
+  if (openName) { const p = PRODUCTS.find(x => x.name === openName); if (p) { openP = p.i; drawOpt(); } else hide("optVeil"); }
+  if (!$("cartVeil").hidden) drawCart();
+  if (gone.length) $("msg").textContent = "No longer available, removed from your cart: " + gone.join("; ") + ".";
+  return true;
+}
+if (ORDER_ID_URL) {
+  const ctl = typeof AbortController === "function" ? new AbortController() : null;
+  const timer = setTimeout(() => ctl && ctl.abort(), 15000);
+  fetch(ORDER_ID_URL + "?catalogue=1", { cache: "no-store", signal: ctl ? ctl.signal : undefined })
+    .then(r => r.text())
+    .then(t => {
+      clearTimeout(timer);
+      if (t === catSeen) return;
+      let d; try { d = JSON.parse(t); } catch (e) { return; }
+      if (d && d.ok === true && Array.isArray(d.products) && applyCatalogue(d)) { catSeen = t; try { localStorage.setItem(CAT_KEY, t); } catch (e) {} }
+    })
+    .catch(() => clearTimeout(timer));
+}
 }
 </script>
 </body>
